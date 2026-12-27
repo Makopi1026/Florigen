@@ -5,7 +5,7 @@
  *  ・貼り付けたら、はじめに1回だけ、上の「実行」で setup を動かす
  */
 const SITE = 'https://makopi1026.github.io/Florigen/';                       // アプリを置いてある場所（管理画面の見た目もここから読む）
-const GR = ['中1', '中2', '中3', '高1', '高2', '高3'], CL = ['松', '竹', '梅', '菊', '桜', '桃'], NO = 42, TZ = 'Asia/Tokyo';
+const GR = ['中1', '中2', '中3', '高1', '高2', '高3'], CL = ['松', '竹', '梅', '菊', '桜', '桃'], TE = '教員', NO = 42, TZ = 'Asia/Tokyo';
 const ROSTER = ['キー', '年度', '学年', '組', '番号', '名前', 'はじめて届いた日時', '最後に使った日時', '植物の数', 'アプリの版'];
 const LOG = ['キー', '日付', '学年', '組', '番号', '名前', '合計（分）', 'Set', '効率の平均', '教科ごとの時間（分）', 'やったこと', '更新', '効率の合計', '効率の数', 'くわしい記録'];
 /* 列ごとの形（@=文字のまま） */
@@ -36,15 +36,16 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function text_(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n).replace(/^\s*[=+\-@]/, function (c) { return { '=': '＝', '+': '＋', '-': '－', '@': '＠' }[c.trim()]; }); }
 function num_(x, a, b) { x = Number(x); return isFinite(x) ? Math.min(b, Math.max(a, Math.round(x))) : a; }
 function check_(d) {
-  const m = d && d.me, id = /^[0-9a-f]{32}$/;
-  if (!m || !id.test(d.uid) || GR.indexOf(m.g) < 0 || CL.indexOf(m.c) < 0 || num_(m.n, 0, 99) !== m.n || m.n < 1 || m.n > NO || num_(m.y, 2020, 2100) !== m.y || !String(m.name || '').trim()) return null;
+  /* 教員は、学年も番号もなし */
+  const m = d && d.me, id = /^[0-9a-f]{32}$/, te = m && m.c === TE && m.g === '' && m.n === 0;
+  if (!m || !id.test(d.uid) || !(te || (GR.indexOf(m.g) >= 0 && CL.indexOf(m.c) >= 0 && num_(m.n, 1, NO) === m.n)) || num_(m.y, 2020, 2100) !== m.y || !String(m.name || '').trim()) return null;
   const days = {}, ks = Object.keys(d.days || {});
   if (ks.length > 62) return null;
   ks.forEach(function (k) {
     if (!/^20\d\d-\d\d-\d\d$/.test(k) || !Array.isArray(d.days[k])) return;
     days[k] = d.days[k].slice(0, 80).filter(Array.isArray).map(function (r) { return [/^\d\d:\d\d$/.test(r[0]) ? r[0] : '', num_(r[1], 0, 86400), text_(r[2], 20).replace(/[\/／:：]/g, '・'), text_(r[3], 200), num_(r[4], 0, 5), num_(r[5], 0, 99), r[6] ? 1 : 0]; });
   });
-  return { uid: d.uid, me: { g: m.g, c: m.c, n: m.n, y: m.y, name: text_(String(m.name).trim(), 20) }, app: text_(d.app, 20), pl: num_(d.pl, 0, 9999), days: days, drop: (Array.isArray(d.drop) ? d.drop : []).filter(function (x) { return id.test(x); }).slice(0, 5) };
+  return { uid: d.uid, me: { g: m.g, c: m.c, n: te ? '' : m.n, y: m.y, name: text_(String(m.name).trim(), 20) }, app: text_(d.app, 20), pl: num_(d.pl, 0, 9999), days: days, drop: (Array.isArray(d.drop) ? d.drop : []).filter(function (x) { return id.test(x); }).slice(0, 5) };
 }
 function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy/MM/dd HH:mm'); }
 function sheet_(name, head, form, wide, hide) {

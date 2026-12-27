@@ -1,7 +1,7 @@
 /* Florigen 配布版だけの処理：ファイルの保存、ホーム画面への追加の案内、電波のない所での動作、新しい版への入れかえ。
    学習の記録は、この端末のブラウザの中（localStorage の sd1.*）にある。先生への送信は school.js がする */
 (()=>{
-const V='2026.12.27-1711',ua=navigator.userAgent,ipad=/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,ios=ipad||/iPhone|iPod/.test(ua),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const V='2026.12.27-1724',ua=navigator.userAgent,ipad=/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,ios=ipad||/iPhone|iPod/.test(ua),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const el=(t,x={},...c)=>{const n=document.createElement(t);for(const[k,v]of Object.entries(x))k in n&&k!=='style'?n[k]=v:n.setAttribute(k,v);n.append(...c);return n},br=t=>t.replace(/\|/g,'<wbr>');
 
 /* ---- ファイルの保存 ---- iPadとiPhoneは共有の画面（「“ファイル”に保存」、AirDrop、Classroomなど）、ほかはダウンロード */
@@ -33,7 +33,7 @@ const watch=async()=>{const had=!!SW.controller,reg=await SW.register('sw.js',{u
   const see=w=>w&&(w.state==='installed'?SW.controller&&offer(w):w.addEventListener('statechange',()=>{if(w.state==='installed'&&SW.controller)offer(w)}));see(reg.waiting);see(reg.installing);reg.addEventListener('updatefound',()=>see(reg.installing));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;seen=performance.now();told=false;if(late&&!SD.busy())return location.reload();if(reg.waiting)offer(reg.waiting);else chk()});setInterval(()=>{if(!document.hidden)chk()},36e5);if(had)chk()};
 
-document.addEventListener('DOMContentLoaded',()=>{tint();document.querySelector('#bk p')?.insertAdjacentHTML('beforeend',br((window.SDCONF?.send?'|先生に|届いた|記録は、|アプリには|もどせません。':'|記録は|この|端末の|中だけに|あります。')+'|故障や|初期化に|備えて、|ときどき|保存して|おくと|安心です。'));document.getElementById('guide')?.append(el('p',{className:'sub',style:'margin-top:22px',textContent:'Version '+V}));let skip=false,up=false;try{skip=sessionStorage.getItem('sd-skip');up=sessionStorage.getItem('sd-up');sessionStorage.removeItem('sd-up')}catch(e){}
+document.addEventListener('DOMContentLoaded',()=>{tint();document.querySelector('#bk p')?.insertAdjacentHTML('beforeend',br((window.SDCONF?.send?'|先生に|届いた|記録は、|アプリには|もどせません。':'')+'|故障や|初期化に|備えて、|ときどき|保存して|おくと|安心です。'));document.getElementById('guide')?.append(el('p',{className:'sub',style:'margin-top:22px',textContent:'Version '+V}));let skip=false,up=false;try{skip=sessionStorage.getItem('sd-skip');up=sessionStorage.getItem('sd-up');sessionStorage.removeItem('sd-up')}catch(e){}
   if(ios&&!app&&!skip)intro();if(app)navigator.storage?.persist?.().catch(()=>{});if(up)setTimeout(()=>window.SD?.toast('新しい\u200b版に\u200bなりました。\u200b記録は\u200bそのままです。'),900);
   if(SW)addEventListener('load',()=>watch().catch(()=>{}))});
 })();
