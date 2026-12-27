@@ -2,6 +2,7 @@
  * Florigen の記録を受け取って、このスプレッドシートにためるスクリプト。
  *  ・生徒のアプリから届いた記録を「名簿」と「記録 2026-12」のような月ごとのシートに書く
  *  ・管理画面は、このスプレッドシートの持ち主（と、「設定」シートに書いた先生）だけが開ける
+ *  ・貼り付けたら、はじめに1回だけ、上の「実行」で setup を動かす
  */
 const SITE = 'https://makopi1026.github.io/Florigen/';                       // アプリを置いてある場所（管理画面の見た目もここから読む）
 const GR = ['中1', '中2', '中3', '高1', '高2', '高3'], CL = ['松', '竹', '梅', '菊', '桜', '桃'], NO = 42, TZ = 'Asia/Tokyo';
@@ -9,6 +10,15 @@ const ROSTER = ['キー', '年度', '学年', '組', '番号', '名前', 'はじ
 const LOG = ['キー', '日付', '学年', '組', '番号', '名前', '合計（分）', 'Set', '効率の平均', '教科ごとの時間（分）', 'やったこと', '更新', '効率の合計', '効率の数', 'くわしい記録'];
 /* 列ごとの形（@=文字のまま） */
 const FR = ['@', '0', '@', '@', '0', '@', '@', '@', '0', '@'], FL = ['@', '@', '@', '@', '0', '@', '0', '0', '0.0', '@', '@', '@', '0', '0', '@'];
+
+/* ---------- はじめに1回だけ実行する ---------- */
+function setup() {
+  PropertiesService.getScriptProperties().setProperty('book', SpreadsheetApp.getActiveSpreadsheet().getId());
+  roster_();
+  console.log('準備ができました。次は、右上の「デプロイ」→「新しいデプロイ」です。');
+}
+/* 記録をためるスプレッドシート。Webアプリとして動くときは「開いているシート」が取れないことがあるので、setup で覚えた番号で開く */
+function book_() { const id = PropertiesService.getScriptProperties().getProperty('book'); return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet(); }
 
 /* ---------- 受け取る ---------- */
 function doPost(e) {
@@ -38,7 +48,7 @@ function check_(d) {
 }
 function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy/MM/dd HH:mm'); }
 function sheet_(name, head, form, wide, hide) {
-  const b = SpreadsheetApp.getActiveSpreadsheet(); let s = b.getSheetByName(name);
+  const b = book_(); let s = b.getSheetByName(name);
   if (!s) {
     s = b.insertSheet(name); form.forEach(function (f, i) { s.getRange(1, i + 1, s.getMaxRows(), 1).setNumberFormat(f); });
     s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#e7eaef'); s.setFrozenRows(1);
@@ -71,14 +81,14 @@ function save_(d) {
   const mo = {}; Object.keys(d.days).forEach(function (k) { (mo[k.slice(0, 7)] = mo[k.slice(0, 7)] || {})[d.uid + '|' + k] = day_(d, k, d.days[k]); });
   Object.keys(mo).forEach(function (m) { upsert_(month_(m), mo[m]); });
   /* 端末の引き継ぎで、番号がかわった前の分を消す */
-  if (d.drop.length) SpreadsheetApp.getActiveSpreadsheet().getSheets().filter(function (s) { return s.getName() === '名簿' || /^記録 \d{4}-\d\d$/.test(s.getName()); }).forEach(function (s) { const x = {}; Object.keys(rows_(s)).forEach(function (k) { if (d.drop.indexOf(String(k).split('|')[0]) >= 0) x[k] = null; }); upsert_(s, x); });
+  if (d.drop.length) book_().getSheets().filter(function (s) { return s.getName() === '名簿' || /^記録 \d{4}-\d\d$/.test(s.getName()); }).forEach(function (s) { const x = {}; Object.keys(rows_(s)).forEach(function (k) { if (d.drop.indexOf(String(k).split('|')[0]) >= 0) x[k] = null; }); upsert_(s, x); });
 }
 
 /* ---------- 管理画面 ---------- */
 function admin_() {
   const a = String(Session.getActiveUser().getEmail() || '').toLowerCase(); if (!a) return false;
   if (a === String(Session.getEffectiveUser().getEmail() || '').toLowerCase()) return true;
-  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('設定'); if (!s) return false;
+  const s = book_().getSheetByName('設定'); if (!s) return false;
   return s.getRange(2, 1, Math.max(1, s.getLastRow()), 1).getValues().some(function (r) { return String(r[0]).trim().toLowerCase() === a; });
 }
 function guard_() { if (!admin_()) throw new Error('管理者だけが見られます'); }
@@ -114,5 +124,5 @@ function adminOne(q) {
 }
 function each_(q, f) {
   if (!/^\d{4}-\d\d-\d\d$/.test(q.from) || !/^\d{4}-\d\d-\d\d$/.test(q.to)) throw new Error('期間が正しくありません');
-  SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(function (s) { const m = /^記録 (\d{4}-\d\d)$/.exec(s.getName()); if (m && m[1] >= q.from.slice(0, 7) && m[1] <= q.to.slice(0, 7) && s.getLastRow() > 1) f(s, s.getLastRow() - 1); });
+  book_().getSheets().forEach(function (s) { const m = /^記録 (\d{4}-\d\d)$/.exec(s.getName()); if (m && m[1] >= q.from.slice(0, 7) && m[1] <= q.to.slice(0, 7) && s.getLastRow() > 1) f(s, s.getLastRow() - 1); });
 }
