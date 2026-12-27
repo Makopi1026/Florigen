@@ -552,7 +552,8 @@ const CL=[['kaki','Pink','#e9b3bb'],['mori','Green','#a7d1ae'],['yoru','Black','
 $('sw').onclick=e=>{const b=e.target.closest('button');if(b){cfg.color=b.dataset.c;paintBody(cfg.color);save();drawSw()}};
 
 /* 科目 */
-const drawSubj=()=>{const c=revE()?.subject;$('subj').innerHTML=cfg.subjects.map((s,i)=>`<button class="k" data-i="${i}" aria-pressed="${s===c}">${h(sn(s))}</button>`).join('')+'<button class="k" data-i="-1">教科を編集</button>'};
+const once=(id,x)=>{const n=$(id);if(n._h!==x){n._h=x;n.innerHTML=x}};
+const drawSubj=()=>{const c=revE()?.subject;once('subj',cfg.subjects.map((s,i)=>`<button class="k" data-i="${i}" aria-pressed="${s===c}">${h(sn(s))}</button>`).join('')+'<button class="k" data-i="-1">教科を編集</button>')};
 $('subj').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i<0){drawSL();return $('sd').showModal()}upd({subject:revE()?.subject===cfg.subjects[i]?'':cfg.subjects[i]});$('subj').children[i]?.focus()};
 const drawSL=()=>$('sl').innerHTML=cfg.subjects.map((s,i)=>`<div class="row" style="justify-content:space-between;border-bottom:1.5px solid var(--body2);padding:4px 0"><b>${h(sn(s))}</b><button class="lnk" data-i="${i}" style="min-height:44px" aria-label="${h(sn(s))}を外す">外す</button></div>`).join('');
 $('sl').onclick=e=>{const b=e.target.closest('button');if(b){cfg.subjects.splice(+b.dataset.i,1);save();drawSL();drawSubj();drawFs()}};
@@ -575,7 +576,7 @@ const drawMemo=()=>{const e=revE(),B=e?[]:blanks();$('do').classList.toggle('rv'
   $('ml').textContent=e?`${dur(e.sec)}を\u200b記録しました。\u200b教科・\u200bやったこと・\u200b効率を\u200b記入してください。`:B.length?`まだ\u200b記入して\u200bいない\u200b記録が\u200b${B.length}件\u200bあります。`:'Timerで\u200b学習すると、\u200bここに\u200b教科・\u200bやったこと・\u200b効率を\u200b記入できます。';
   if(!e){msig='';return}
   const v=+e.eff||0,f=(id,x)=>{const n=$(id);if(document.activeElement!==n||e.id!==msig)if(n.value!==String(x))n.value=x};f('memo',e.memo||'');f('nt',e.note||'');msig=e.id;
-  $('mm').textContent=dur(e.sec);$('mp').hidden=!blank(e)||!prevE(e);$('mef').innerHTML=eff(v);$('mev').textContent=v?EF[v]:'';drawSubj()};
+  $('mm').textContent=dur(e.sec);$('mp').hidden=!blank(e)||!prevE(e);once('mef',eff(v));$('mev').textContent=v?EF[v]:'';drawSubj()};
 $('gef').innerHTML=eff(3);$('gef').querySelectorAll('button').forEach(b=>b.tabIndex=-1);
 const upd=p=>{const e=revE();if(e)put({...e,...p})};
 let mt=0,nt0=0;const later=(id,k,v)=>setTimeout(()=>{const x=log.find(q=>q.id===id);if(x&&(x[k]||'')!==v)put({...x,[k]:v})},400);
@@ -583,7 +584,7 @@ $('memo').oninput=e=>{clearTimeout(mt);mt=later(rev,'memo',e.target.value.trim()
 $('mef').onclick=e=>pickF(()=>$('mef'),e,+revE()?.eff||0,n=>upd({eff:n}));
 $('mp').onclick=()=>{const e=revE(),p=e&&prevE(e);if(p){clearTimeout(mt);upd({subject:p.subject||'',memo:p.memo||''});$('memo').value=p.memo||''}};
 $('mw').onclick=()=>{setRev(blanks()[0]?.id);$('subj').firstElementChild?.focus({preventScroll:true})};
-$('ms').onclick=()=>{clearTimeout(mt);clearTimeout(nt0);const e=revE(),w=waitR;if(!e)return;const x={...e,memo:$('memo').value.trim(),note:$('nt').value.trim()};rev=null;put(x);setRev(w);if(!blank(x))toast('Study Noteに\u200b記入しました')};
+$('ms').onclick=()=>{clearTimeout(mt);clearTimeout(nt0);const e=revE(),w=waitR;if(!e)return;const x={...e,memo:$('memo').value.trim(),note:$('nt').value.trim()};rev=null;put(x);setRev(w);if(!blank(x))toast('Study Noteに\u200b記入しました');$(w?'do':'dev').scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'})};
 /* 記入できる記録がある間、ダイヤルの下に「Memoに記入する」を出しておく */
 $('tom').onclick=()=>{focusM(false);$('do').scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'})};
 
