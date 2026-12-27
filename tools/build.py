@@ -2,6 +2,7 @@
 import re,os,shutil,hashlib,json,glob,sys,datetime,tarfile
 W='/home/claude/work/'; A=W+'app/'; S=W+'web/'; D=S+'dist/'
 SEND=os.environ.get('SEND','') or (json.load(open(S+'site.json')).get('send','') if os.path.exists(S+'site.json') else '')   # 記録の受け取り口（Apps Script）
+SITE=json.load(open(S+'site.json')).get('site','') if os.path.exists(S+'site.json') else ''
 V=sys.argv[1] if len(sys.argv)>1 else datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y.%m.%d-%H%M')
 def rep(s,a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:120]); return s.replace(a,b)
@@ -26,7 +27,7 @@ three=re.match(r'/\*\*.*?\*/',rd(A+'garden/lib/three.module.min.js'),re.S).group
 MIT=JL[JL.index('Permission is hereby granted'):]
 open(D+'licenses.txt','w',encoding='utf-8').write('Florigen で使っている文字と部品のライセンス\n（曲、音、写真の出典は、アプリの「曲・音・写真の出典、効果について」にあります）\n\n'+'\n\n'.join('='*70+'\n'+t+'\n'+'='*70+'\n'+x.strip() for t,x in (('Zen Maru Gothic（画面の文字。使う字ごとに分けてあります）',rd(S+'src/OFL-ZenMaruGothic.txt')),('Outfit（画面の文字）',rd(S+'src/OFL-Outfit.txt')),('BIZ UDGothic（PDFの文字）',rd(S+'src/OFL-BIZUDGothic.txt')),('three.js（温室の3D）',three+'\n\n'+MIT),('jsPDF（PDF作り）',JL)))+'\n')
 open(D+'.nojekyll','w').close()
-open(D+'README.md','w',encoding='utf-8').write('# Florigen\n\n学習タイマー、学習記録、植物を育てる温室を1つにしたWebアプリです。iPadのホーム画面に追加して使います。\n\n'+('- 学習の記録は、使っている端末の中に保存され、登録した学年・組・番号・名前といっしょに、学校の先生のスプレッドシートに送られます。「その他（メモ）」は送りません。' if SEND else '- 学習の記録は、使っている端末の中だけに保存されます。どこにも送られません。')+'\n- 記録を別の端末に移すときは、アプリのStudy Noteの下にある「Backup（引き継ぎ）」を使います。\n- 曲、音、写真の出典は、アプリの中の「曲・音・写真の出典、効果について」にあります。文字と部品のライセンスは [licenses.txt](licenses.txt) にあります。\n')
+open(D+'README.md','w',encoding='utf-8').write('# Florigen\n\n学習タイマー、学習記録、植物を育てる温室を1つにしたWebアプリです。iPadのホーム画面に追加して使います。\n\n**アプリを開く：** '+SITE+'\n\n'+('- 学習の記録は、使っている端末の中に保存され、登録した学年・組・番号・名前といっしょに、学校の先生のスプレッドシートに送られます。「その他（メモ）」は送りません。' if SEND else '- 学習の記録は、使っている端末の中だけに保存されます。どこにも送られません。')+'\n- 記録を別の端末に移すときは、アプリのStudy Noteの下にある「Backup（引き継ぎ）」を使います。\n- 曲、音、写真の出典は、アプリの中の「曲・音・写真の出典、効果について」にあります。文字と部品のライセンスは [licenses.txt](licenses.txt) にあります。\n')
 # sw.js：全部のファイルと、その中身のしるし（sha256のはじめの12字）
 F={}
 for r,_,fs in os.walk(D):
