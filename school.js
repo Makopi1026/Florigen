@@ -26,14 +26,14 @@ const form=mode=>{if($('reg'))return;const m=me||{},up=mode==='year',ed=mode==='
   n.innerHTML=`<form novalidate autocomplete="off"><h2 id="regt">${up?'新しい学年の登録':ed?'登録を変える':nt?'登録の確認':'はじめに登録します'}</h2><p style="margin-top:8px">${br(up?'年度が|変わりました。|新しい|学年・組・番号を|選んでください。|これまでの|記録は|そのまま|残ります。':ed?'学年・組・番号・名前を|直せます。':nt?'登録が|合って|いるか、|確かめて|ください。':'学年・組・番号・名前を|入れてください。')}</p>
   <div class="f3"><label>学年<select class="in" name="g">${opt(GR,up?GR[i+1]:m.g)}</select></label><label>組<select class="in" name="c">${opt([...CL,TE],up?'':m.c,x=>x===TE?x:x+'組')}</select></label><label>番号<select class="in" name="n">${opt(Array.from({length:NO},(_,k)=>k+1),up?0:m.n,x=>x+'番')}</select></label></div><label>名前<input class="in" name="name" maxlength="20" value="${h(m.name||'')}" placeholder="例：山田 花子"></label>
   ${TO?`<p class="why">${br(USE)}</p>`:''}<p class="err" role="alert" hidden></p>
-  <div class="go">${ed?'<button type="button" class="k" data-x>やめる</button>':''}<button class="k hot">${ed?'保存':up?'登録':nt?'わかりました':'はじめる'}</button></div>${me||ed?'':'<button type="button" class="lnk" data-f>前に使っていた端末のファイルを読み込む</button><input type="file" accept=".json,application/json,text/plain" hidden>'}</form>`;
+  <div class="go">${ed?'<button type="button" class="k" data-x>やめる</button>':''}<button class="k hot">${ed?'保存':up?'登録':nt?'わかりました':'はじめる'}</button></div>${me||ed?'':'<button type="button" class="lnk" data-f>前の端末から引き継ぐ</button>'}</form>`;
   document.body.append(n);const rest=[...document.body.children].filter(x=>x!==n&&!/^(SCRIPT|STYLE|DIALOG)$/.test(x.tagName)&&x.id!=='toast');rest.forEach(x=>x.inert=true);const q=s=>n.querySelector(s),F=q('form').elements,E=q('.err');n.end=()=>{rest.forEach(x=>x.inert=false);n.remove()};
   /* 「教員」を選ぶと、学年と番号はいらない */
   const sw=()=>{const t=F.c.value===TE;for(const k of['g','n']){const x=F[k];if(t){if(x.value)x.was=x.value;x.value='';x.classList.remove('no')}else if(!x.value&&x.was)x.value=x.was;x.disabled=t;x.options[0].textContent=t?'—':'選ぶ'}};sw();
   q('form').onsubmit=e=>{e.preventDefault();const v={g:F.g.value,c:F.c.value,n:+F.n.value,name:F.name.value.replace(/[\s\u3000]+/g,' ').trim()},no=[['g',v.g,'学年'],['c',v.c,'組'],['n',v.n,'番号'],['name',v.name,'名前']].filter(x=>!x[1]&&!F[x[0]].disabled);for(const k of['g','c','n','name'])F[k].classList.toggle('no',no.some(x=>x[0]===k));if(no.length){E.textContent=`${no.map(x=>x[2]).join('・')}を入れてください。`;E.hidden=false;F[no[0][0]].focus();return}
     const y=yearOf(Date.now()),past=me&&me.y<y?[...me.past.filter(p=>p.y!==me.y),{y:me.y,g:me.g,c:me.c,n:me.n}]:me?me.past:[];const was=!!me;if(TO)ls.set('told',1);n.end();keep({...v,y,uid:me?me.uid:newId(),past});scrollTo(0,0);window.SD?.toast(zw(nt?'登録を|確かめました。':was?'登録を|変えました。':tea(v)?'登録しました。':`${v.name}さん、|登録しました。`))};
   for(const k of['g','c','n','name'])F[k].oninput=()=>{F[k].classList.remove('no');E.hidden=true};F.c.onchange=sw;if(ed){q('[data-x]').onclick=()=>n.end();n.onclick=e=>{if(e.target===n)n.end()};n.onkeydown=e=>{if(e.key==='Escape')n.end()}}
-  const f=q('[type=file]');if(f){q('[data-f]').onclick=()=>f.click();f.onchange=()=>{const x=f.files[0];f.value='';if(x)window.SD?.readBk(x)}}};
+  const f=q('[data-f]');if(f)f.onclick=()=>window.SD?.paste()};
 const chip=()=>{let b=$('mechip');if(!me)return b?.remove();if(!b){const t=document.querySelector('.top h1');if(!t)return;const d=document.createElement('div');d.className='tt';t.before(d);b=document.createElement('button');b.id='mechip';b.className='mechip';b.onclick=()=>form('edit');d.append(t,b)}b.textContent=label(me);b.setAttribute('aria-label',`登録：${label(me)}。変更する`)};
 /* 送信なしで登録した人には、送信が始まるときに一度知らせ、「わかりました」を押してから送る */
 const ask=()=>{const y=yearOf(Date.now());/* 教員は、年度がかわっても登録し直さなくてよい */if(me&&tea(me)&&y>me.y)keep({...me,y,past:[...me.past.filter(p=>p.y!==me.y),{y:me.y,g:me.g,c:me.c,n:me.n}]});if(!me)form('new');else if(y>me.y)form('year');else if(TO&&!ls.get('told',0))form('note')};
@@ -54,8 +54,11 @@ const flush=async last=>{if(!TO||!me||on||!ls.get('told',0))return;on=true;clear
     if(drop.length)ls.set('drop',[]);fails=0;show()}catch(e){fails++;show(2);plan(60*Math.min(45,2**fails),90*Math.min(45,2**fails))}finally{on=false}};
 const show=st=>{const n=$('sync');if(!n||!TO||!me)return;const at=sent().at;n.textContent=zw(st===1?'送信中…':st===2||!navigator.onLine?'送信待ち|（あとで|自動で|送ります）':at?`送信ずみ|（${key(at)===key(Date.now())?'':new Date(at).getMonth()+1+'/'+new Date(at).getDate()+' '}${hm(at)}）`:'送信待ち')};
 
-window.SDSCHOOL={get me(){return me||undefined},check,label:m=>label(m),start:ask,flush,todo:()=>me?todo():[],
-  /* 引き継ぎファイルを読み込んだとき。まだ登録がなければファイルの登録を使い、あれば今の登録のまま、送信用の番号（uid）だけを前の端末にそろえる */
+window.SDSCHOOL={get me(){return me||undefined},check,
+  /* 登録ずみの端末で、別の人の記録かどうか。番号（uid）、名前、学年・組・番号のどれかが同じなら、同じ人とみる */
+  other(m){if(!me||m.uid===me.uid)return false;const t=x=>x.replace(/[\s\u3000]+/g,''),K=x=>[x,...(x.past||[])].filter(p=>p.n).map(p=>[p.y,p.g,p.c,p.n].join());return t(m.name)!==t(me.name)&&!K(m).some(k=>K(me).includes(k))},
+  label:m=>label(m),start:ask,flush,todo:()=>me?todo():[],
+  /* 引き継ぎの文字やファイルを読み込んだとき。まだ登録がなければ前の端末の登録を使い、あれば今の登録のまま、送信用の番号（uid）だけを前の端末にそろえる */
   join(m){prev=null;if(!m)return;prev={me,drop:ls.get('drop',[])};if(!me){if(TO&&$('reg'))ls.set('told',1);keep(m);$('reg')?.end();ask()}else if(me.uid!==m.uid){if(ls.get('sent',null)?.uid===me.uid)ls.set('drop',[...prev.drop,me.uid].slice(-5));keep({...me,uid:m.uid,past:m.y<me.y?[...m.past,{y:m.y,g:m.g,c:m.c,n:m.n}]:m.past})}},
   undo(){if(!prev)return;ls.set('drop',prev.drop);me=prev.me;ls.set('me',me);prev=null;chip();ask()}};
 /* 使い方の説明 */
