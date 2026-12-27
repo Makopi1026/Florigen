@@ -1,7 +1,7 @@
 /* Florigen 配布版だけの処理：ファイルの保存、ホーム画面への追加の案内、電波のない所での動作、新しい版への入れかえ。
    学習の記録は、この端末のブラウザの中（localStorage の sd1.*）にある。先生への送信は school.js がする */
 (()=>{
-const V='2026.12.27-1749',ua=navigator.userAgent,ipad=/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,ios=ipad||/iPhone|iPod/.test(ua),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const V='2026.12.27-1804',ua=navigator.userAgent,ipad=/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,ios=ipad||/iPhone|iPod/.test(ua),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const el=(t,x={},...c)=>{const n=document.createElement(t);for(const[k,v]of Object.entries(x))k in n&&k!=='style'?n[k]=v:n.setAttribute(k,v);n.append(...c);return n},br=t=>t.replace(/\|/g,'<wbr>');
 
 /* ---- ファイルの保存 ---- iPadとiPhoneは共有の画面（「“ファイル”に保存」、AirDrop、Classroomなど）、ほかはダウンロード */
@@ -24,16 +24,22 @@ const intro=()=>{const safari=/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|GSA|Line
   <p class="why">${used?'この|Safariに、|もう|記録が|あります。|追加した|あと、|ここで|「ファイルに保存」した|ものを、|アプリで|読み込んでください。':'Safariの|まま|使うと、|1週間|使わなかった|ときに|記録が|消える|ことが|あります。|ホーム画面から|開いた|ときの|記録とも、|別々に|なります。'}</p><button class="lnk" id="insx">${used?'この|Safariの|記録を|開く':'追加せずに、|ためしてみる'}</button></div>`);
   document.body.append(n);const rest=[...document.body.children].filter(x=>x!==n&&!/SCRIPT|STYLE/.test(x.tagName));rest.forEach(x=>x.inert=true);n.querySelector('#insx').onclick=()=>{try{sessionStorage.setItem('sd-skip','1')}catch(e){}rest.forEach(x=>x.inert=false);n.remove();window.SDSCHOOL?.start()}};
 
-/* ---- 新しい版 ---- 開いた直後か、もどってきた直後で、何もしていないときは自動で入れかえる。学習や入力の途中なら知らせるだけにする */
-const SW=navigator.serviceWorker;let next=null,seen=performance.now(),told=false,mine=false,late=false;
+/* ---- 新しい版 ---- 開いた直後か、もどってきた直後で、何もしていないときは自動で入れかえる。登録の画面が出ているときは、まだ何も入れていなければ入れかえ、入れている途中なら登録が終わってから入れかえる。学習や入力の途中なら知らせるだけにする */
+const SW=navigator.serviceWorker,form=()=>document.getElementById('reg');let R=null,next=null,seen=performance.now(),told=false,mine=false,late=false,hand=false,tm=0;
+for(const k of['input','change'])addEventListener(k,e=>{if(e.target.closest?.('#reg'))hand=true},true);
+/* いま画面を読み直してよいか。うまく動いていない版（SD がない）なら、いつでもよい */
+const free=()=>{const r=form();if(!r)hand=false;return !window.SD||!SD.busy()&&!(r&&(hand||r.className==='ed'))};
+const after=f=>{clearInterval(tm);tm=setInterval(()=>{if(form())return;clearInterval(tm);if(free())f()},400)};
 const apply=()=>{if(!next)return;mine=true;try{sessionStorage.setItem('sd-up','1')}catch(e){}next.postMessage('go')};
-const offer=w=>{next=w;const busy=!window.SD||SD.busy()||!!document.getElementById('reg');if(!busy&&performance.now()-seen<8000)apply();else if(!told&&window.SD){told=true;SD.toast('新しい\u200b版が\u200bあります。\u200b記録は\u200bそのまま\u200b残ります。','更新する',apply)}};
-const watch=async()=>{const had=!!SW.controller,reg=await SW.register('sw.js',{updateViaCache:'none'}),chk=()=>reg.update().catch(()=>{});
-  SW.addEventListener('controllerchange',()=>{if(!had&&!mine)return;if(mine||!SD.busy())location.reload();else late=true});
+const offer=w=>{next=w;if(free()&&(!window.SD||form()||performance.now()-seen<8000))return apply();if(form())return after(apply);if(!told){told=true;SD.toast('新しい\u200b版が\u200bあります。\u200b記録は\u200bそのまま\u200b残ります。','更新する',apply)}};
+const watch=async()=>{let had=!!SW.controller;const was=had,reg=R=await SW.register('sw.js',{updateViaCache:'none'}),chk=()=>reg.update().catch(()=>{});
+  SW.addEventListener('controllerchange',()=>{if(!had&&!mine){had=true;return}if(mine||free())location.reload();else{late=true;if(form())after(()=>location.reload())}});
   const see=w=>w&&(w.state==='installed'?SW.controller&&offer(w):w.addEventListener('statechange',()=>{if(w.state==='installed'&&SW.controller)offer(w)}));see(reg.waiting);see(reg.installing);reg.addEventListener('updatefound',()=>see(reg.installing));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;seen=performance.now();told=false;if(late&&!SD.busy())return location.reload();if(reg.waiting)offer(reg.waiting);else chk()});setInterval(()=>{if(!document.hidden)chk()},36e5);if(had)chk()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;seen=performance.now();told=false;if(late&&free())return location.reload();if(reg.waiting)offer(reg.waiting);else chk()});setInterval(()=>{if(!document.hidden)chk()},36e5);if(was)chk()};
+/* 使い方のいちばん下のボタン。自分で確かめて、あればその場で入れかえる */
+const look=async b=>{b.disabled=true;let w=null;try{if(!R||!navigator.onLine)throw 0;if(!R.waiting){await R.update();w=R.installing}if(w){SD.toast('新しい\u200b版を\u200b取りこんで\u200bいます…');await new Promise((ok,ng)=>{const f=()=>w.state==='redundant'?ng(1):w.state!=='installing'&&ok();w.addEventListener('statechange',f);f()})}if(R.waiting){next=R.waiting;apply()}else if(!w)SD.toast('いまの\u200b版が\u200b最新です。')}catch(e){SD.toast(e===1?'新しい\u200b版を\u200b準備して\u200bいます。\u200b10分ほど\u200bたってから、\u200bもう一度\u200bためして\u200bください。':'確かめられませんでした。\u200b電波の\u200bある\u200b所で、\u200bもう一度\u200bためして\u200bください。')}b.disabled=false};
 
-document.addEventListener('DOMContentLoaded',()=>{tint();document.querySelector('#bk p')?.insertAdjacentHTML('beforeend',br((window.SDCONF?.send?'|先生に|届いた|記録は、|アプリには|もどせません。':'')+'|故障や|初期化に|備えて、|ときどき|保存して|おくと|安心です。'));document.getElementById('guide')?.append(el('p',{className:'sub',style:'margin-top:22px',textContent:'Version '+V}));let skip=false,up=false;try{skip=sessionStorage.getItem('sd-skip');up=sessionStorage.getItem('sd-up');sessionStorage.removeItem('sd-up')}catch(e){}
+document.addEventListener('DOMContentLoaded',()=>{tint();document.querySelector('#bk p')?.insertAdjacentHTML('beforeend',br('|故障や|初期化に|備えて、|ときどき|保存して|おくと|安心です。'));document.getElementById('guide')?.append(el('p',{className:'sub',style:'margin-top:22px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center'},'Version '+V,...(SW?[el('button',{className:'lnk',id:'look',type:'button',textContent:'最新の版か確かめる',onclick(){look(this)}})]:[])));let skip=false,up=false;try{skip=sessionStorage.getItem('sd-skip');up=sessionStorage.getItem('sd-up');sessionStorage.removeItem('sd-up')}catch(e){}
   if(ios&&!app&&!skip)intro();if(app)navigator.storage?.persist?.().catch(()=>{});if(up)setTimeout(()=>window.SD?.toast('新しい\u200b版に\u200bなりました。\u200b記録は\u200bそのままです。'),900);
   if(SW)addEventListener('load',()=>watch().catch(()=>{}))});
 })();
