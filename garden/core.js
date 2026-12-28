@@ -14,12 +14,12 @@ export const ITEM={
 };
 export const TH=[0,.03,.15,.45,1];              // 段階が変わる成長の割合
 export const STAGE=[['種','Seed'],['芽','Sprout'],['苗','Seedling'],['若株','Young'],['成株','Mature']];
-/* pt=値段（実際の価格 約10円 = 1 pt） h=成株までの学習時間 w=前の決まりでの水やりの間隔（日。SINCEより前の記録だけに使う） ps=鉢の大きさ dry=乾燥に強く、水をあげなくても弱らない
+/* pt=値段（実際の価格 約10円 = 1 pt） h=成株までの学習時間 w=前の決まりでの水やりの間隔（日。SINCEより前の記録だけに使う） ps=鉢の大きさ dry=水やりの決まりがちがう植物（thirst を見る）
    s=小さなカードに出す短い名前（長い名前だけ） place：f=床や棚 h=つるす b=板付け d=流木 */
 export const SP={
   pothos:{ja:'ポトス',en:'Pothos',pt:80,h:24,w:5,ps:1,place:'fh',soil:'soil',say:'つるが\u200b長くのびて、\u200b鉢から\u200bたれ下がります。\u200bはじめての1鉢に。'},
   airplant:{ja:'エアプランツ',en:'Air Plant',pt:95,h:30,w:3,ps:.72,place:'fhbd',soil:'gravel',say:'土が\u200bいらない\u200b植物。\u200b流木や\u200b板にも\u200bつけられます。\u200b育つと\u200b紫の\u200b花が\u200b咲きます。'},
-  sansevieria:{ja:'サンスベリア',en:'Sansevieria',pt:170,h:36,w:14,ps:.92,place:'f',soil:'soil',dry:1,say:'まっすぐ\u200b立つ、\u200bしま模様の\u200b葉。\u200b丈夫で\u200b育てやすい\u200b植物です。'},
+  sansevieria:{ja:'サンスベリア',en:'Sansevieria',pt:170,h:36,w:14,ps:.92,place:'f',soil:'soil',dry:1,say:'ふちの\u200b黄色い、\u200bしま模様の\u200b葉。\u200bまっすぐ\u200b上に\u200bのびます。'},
   kinshachi:{ja:'サボテン（金鯱）',en:'Golden Barrel Cactus',pt:200,h:60,w:14,ps:1,place:'f',soil:'gravel',dry:1,say:'金色のとげに\u200bおおわれた\u200b丸い\u200bサボテン。\u200bゆっくり\u200b大きくなります。'},
   gajumaru:{ja:'ガジュマル',en:'Ginseng Ficus',pt:250,h:42,w:5,ps:.95,place:'f',soil:'soil',say:'ふくらんだ\u200b根が\u200b足のように\u200b立ち上がります。'},
   monstera:{ja:'モンステラ',en:'Monstera',pt:300,h:36,w:5,ps:1.08,place:'f',soil:'soil',say:'育つにつれて、\u200b葉に\u200b深い\u200b切れこみが\u200b入ります。'},
@@ -93,7 +93,7 @@ export const itemStock=(S,k)=>S.buys.filter(b=>b.k==='item'&&b.i===k).length-S.p
 const used=(p,k)=>p.ev.filter(e=>e.k===k&&!e.del).map(e=>e.t);
 
 /* ---- 水やり ---- 日付で数える。水をあげた日の次の日から、あげていない日を1日、2日…と数え、2日目に土が乾き、3日目が終わると弱り、7日目が終わると枯れる。
-   弱ったあとは、水では元気にならない。活力剤をあげると、その日に水をあげたのと同じになる。乾燥に強い植物（dry）は、弱りも枯れもしない */
+   弱ったあとは、水では元気にならない。活力剤をあげると、その日に水をあげたのと同じになる。dry の植物は、日数を数えない */
 const day=t=>new Date(t).setHours(0,0,0,0),plus=(t,n)=>{const d=new Date(day(t));d.setDate(d.getDate()+n);return d.getTime()},gap=(a,b)=>Math.round((day(b)-day(a))/DAY);
 /* p.w は水をあげた時刻だけの並び。毎日あげても記録が大きくならないようにする */
 export const waters=p=>[p.t,...p.w,...used(p,'tonic')].sort((a,b)=>a-b);
@@ -135,7 +135,7 @@ export const garden=SD=>{let S=clean(SD.ls.get('garden',null)),doc=null,ready=fa
   const buy=(k,i,c,x={})=>{if(G.points()<c)return false;S.buys.push({id:uid(),t:Date.now(),k,i,c,...x});return true};
   const G={get S(){return S},on(f){subs.add(f);return()=>subs.delete(f)},emit,plant,
     points:()=>Math.max(0,WELCOME+earned(SD.log)-spent(S)),earned:()=>earned(SD.log),spent:()=>spent(S),plants:()=>live(S),
-    mood:p=>mood(p),thirst:p=>thirst(p),wet:p=>{const d=day(Date.now());return waters(p).some(x=>x>=d)},track:p=>track(S,p,SD.log),growth:p=>growthAt(track(S,p,SD.log)),records:p=>records(S,p,SD.log),seeds:sp=>Math.max(0,seedStock(S,sp)),pots:pt=>Math.max(0,potStock(S,pt)),items:k=>Math.max(0,itemStock(S,k)),fedTill:p=>fedTill(p),
+    mood:p=>mood(p),thirst:p=>thirst(p),wet:p=>{const d=day(Date.now());return waters(p).some(x=>x>=d)},/* 最後に水をあげてから（植えてから）の日数 */since:p=>{const t=Date.now();return gap(Math.max(p.t,...waters(p).filter(x=>x<=t)),t)},track:p=>track(S,p,SD.log),growth:p=>growthAt(track(S,p,SD.log)),records:p=>records(S,p,SD.log),seeds:sp=>Math.max(0,seedStock(S,sp)),pots:pt=>Math.max(0,potStock(S,pt)),items:k=>Math.max(0,itemStock(S,k)),fedTill:p=>fedTill(p),
     /* 引き継ぎ。data=まるごと渡す join=受け取って今の温室に加え、増えた鉢の数を返す reset=前の状態に戻す */
     data:()=>JSON.parse(J(S)),join(raw){const n=live(S).length;S=merge(S,clean(raw));commit();return live(S).length-n},reset(raw){S=clean(raw);commit()},
     buySeed(sp){if(!buy('seed',sp,SP[sp].pt))return false;commit();return true},

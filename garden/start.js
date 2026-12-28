@@ -4,7 +4,7 @@ const SD=window.SD,G=SD&&garden(SD),$=i=>document.getElementById(i),h=s=>SD.h(s)
 let ui=null,opening=null;if(G)SD.G=G;/* 引き継ぎで使う */
 const name=p=>p.name||SP[p.sp].ja;
 const draw=()=>{const P=G.plants(),pts=G.points();$('gpts').textContent=pts;
-  const n=P.length,th=SD.ls.get('gthumb4',{}),M=P.map(p=>G.mood(p)),c=k=>M.filter(m=>m===k).length,low=c(2),now=P.filter((p,i)=>M[i]===1&&G.thirst(p).n>2).length,dry=c(1)-now,dead=c(3),need=P.filter((p,i)=>M[i]<2&&!SP[p.sp].dry),left=need.filter(p=>!G.wet(p)).length;
+  const n=P.length,th=SD.ls.get('gthumb4',{}),M=P.map(p=>G.mood(p)),c=k=>M.filter(m=>m===k).length,low=c(2),now=P.filter((p,i)=>M[i]===1&&G.thirst(p).n>2).length,dry=c(1)-now,dead=c(3),need=P.filter((p,i)=>M[i]<2),left=need.filter(p=>!G.wet(p)).length;
   $('gcs').innerHTML=n?(n>dead?`${n-dead}鉢を\u200b育てています。`:'')+(low?`<span class="gcd">${low}鉢が\u200b弱っています。\u200b活力剤を\u200bあげてください。</span>`:'')+(now?`<span class="gcd">${now}鉢は、\u200b今日中に\u200b水を\u200bあげないと\u200b弱ります。</span>`:dry?`<span class="gcd">${dry}鉢の\u200b土が\u200b乾いています。\u200b明日までに\u200b水を\u200bあげてください。</span>`:'')+(dead?`${dead}鉢が\u200b枯れています。`:''):'学習1分で\u200b1 pt。\u200bポイントで\u200b種と\u200b鉢を\u200b買い、\u200b3Dの\u200b温室で\u200b育てます。';
   $('gcl').innerHTML=P.slice().sort((a,b)=>G.growth(b)-G.growth(a)).slice(0,6).map(p=>`<li><img src="${h(th[p.id]||`garden/img/${G.growth(p)<TH[2]?'pot-'+p.pot:p.sp}.webp`)}" alt="" loading="lazy"><span>${p.name?h(own(p.name)):brk(h(SP[p.sp].s||SP[p.sp].ja))}</span></li>`).join('');$('gcl').hidden=!n;
   $('gopen').textContent=n?'温室に入る':'温室をのぞく';
