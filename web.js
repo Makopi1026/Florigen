@@ -1,7 +1,7 @@
 /* Florigen 配布版だけの処理：ファイルの保存、ホーム画面への追加の案内、電波のない所での動作、新しい版への入れかえ。
    学習の記録は、この端末のブラウザの中（localStorage の sd1.*）にある。先生への送信は school.js がする */
 (()=>{
-const V='2026.12.27-1916',ua=navigator.userAgent,ipad=/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,ios=ipad||/iPhone|iPod/.test(ua),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const V='2026.12.28-1009',ua=navigator.userAgent,ipad=/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,ios=ipad||/iPhone|iPod/.test(ua),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const el=(t,x={},...c)=>{const n=document.createElement(t);for(const[k,v]of Object.entries(x))k in n&&k!=='style'?n[k]=v:n.setAttribute(k,v);n.append(...c);return n},br=t=>t.replace(/\|/g,'<wbr>');
 
 /* ---- ファイルの保存 ---- iPadとiPhoneは共有の画面（「“ファイル”に保存」、AirDrop、Classroomなど）、ほかはダウンロード */
