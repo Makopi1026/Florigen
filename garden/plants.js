@@ -88,21 +88,28 @@ const audrey=u=>pow(max(0,sin(PI*pow(cl(u),.96))),.6);
 /* 横にならべた n 枚の葉の写真から1枚をえらぶ。左右を裏返したものも使う */
 const pick=(r,n)=>{const k=floor(r()*n),m=r()<.5?1:-1;return(s,u)=>[(k+.5+s*m*.487)/n,mix(.003,.997,u)]};
 
-/* ---- 種から芽 ---- */
-const sprout=(k,c)=>{const G=new Geo,S=new Geo,h=.012+.05*k;S.tube([V(0,-.01,0),V(.004*k,h*.5,0),V(0,h,.002)],[.0034,.003,.0024],7,sh(c,.8));if(k>.12)for(const s of[0,1])blade(G,at(V(0,h,0),s*PI+.5,mix(.15,.62,k)),{L:.012+.038*k,W:.006+.026*k,prof:oval,bend:.7,nu:7,nv:6,col:(u,s)=>mc(mc(c,C('#7fae4c'),u*.35),C('#a9cc7c'),sm(.16,.0,abs(s))*.6)});return{soft:G,stem:S}};
-const SPROUT={agave:'#4f7f68',eborispina:'#557d58',sansevieria:'#3a6f45',burgundy:'#5f6a3c',kinshachi:'#3f7a3f',albo:'#7fa565',gracilius:'#5c8246',pachypus:'#4d6b3c'},NOSPROUT=new Set(['airplant','staghorn','kinshachi']);
+/* ---- 種から芽 ----
+   双子葉の植物（オリーブ、フィカスのなかま、グラキリス、パキプス）は、2枚の子葉から始まる。
+   単子葉の植物は、1枚の葉から始まる（アガベとユッカは細くとがった葉、ほかは、はじめからその植物らしい葉） */
+const cotyl=(G,p,k,c,z,el)=>{if(z>.02)for(const s of[0,1])blade(G,at(p,s*PI+.5,el),{L:(.012+.038*k)*z,W:(.006+.026*k)*z,prof:oval,bend:.7,nu:9,nv:6,col:(u,s)=>mc(mc(c,C('#7fae4c'),u*.35),C('#a9cc7c'),sm(.16,.0,abs(s))*.6)})};
+const sprout=(k,c,z)=>{const G=new Geo,S=new Geo,h=(.012+.05*k)*z;S.tube([V(0,-.01,0),V(.002*k*z,h*.3,0),V(.0036*k*z,h*.6,.0006),V(0,h,.002*z)],[.0034,.0032,.0029,.0024].map(x=>x*mix(.55,1,z)),8,sh(c,.8));if(k>.12)cotyl(G,V(0,h,0),k,c,z,mix(.15,.62,k));return{soft:G,stem:S}};
+const spear=(k,c,z)=>{const G=new Geo;blade(G,at(V(0,-.003,0),.5,.05+.08*k),{L:(.016+.05*k)*z,W:(.005+.0065*k)*z,prof:u=>mix(.7,1,sm(0,.3,u))*pow(max(0,1-pow(cl(u),2.2)),.8),bend:.15+.35*k,fold:.5,nu:12,nv:4,col:u=>mc(mc(C('#cfe0a8'),c,sm(0,.22,u)),C('#8fbb5c'),u*.35)});return{soft:G}};
+/* 芽の色、芽の大きさ、若い株が出はじめるときの大きさ、子葉がつく高さ（0なら単子葉）と、その幹の素材 */
+const SEEDL={olive:['#3f7f35',.95,.5,.34,'bark'],umbellata:['#3f7f35',1,.5,.32,'bark2'],benghalensis:['#3f7f35',1,.5,.32,'bark2'],burgundy:['#5f6a3c',1,.5,.3,'bark2'],gajumaru:['#3f7f35',.72,.5,.5,'bark2'],gracilius:['#5c8246',.45,.68,.66,'gracskin'],pachypus:['#4d6b3c',.6,.6,.46,'pachybark'],agave:['#4f7f68',.55,.5,0],eborispina:['#557d58',.55,.5,0],yucca:['#3f7f35',1,.5,0]};
+const NOSPROUT=new Set(['airplant','staghorn','kinshachi']);
 /* i番目の葉の育ち具合：順番に出てきて、少しずつ大きくなる */
 const grow=(g,i,n,span=.35,g0=.06)=>sm(0,1,(g-g0-(1-g0-span*.6)*i/max(1,n))/span);
 
 const S={};
 /* ポトス */
 S.pothos=(g,r,drop)=>{const G=new Geo,W=new Geo,n=7,A=C('#4d7f34'),B=C('#7ea04c');
-  const leaf=(p,az,el,s,y)=>cord(G,at(p,az,el,(r()-.5)*.4),{L:.108*s,sp:'pothos',i:[0,0,1,1,1,2,3,3][floor(r()*8)],flip:r()<.5?1:-1,wide:mix(.94,1.1,r()),bend:mix(.7,1.2,r()),fold:.22,wave:.03,ph:r()*6,nr:4,na:24,tn:tone(r,.13,y)});
-  for(let i=0;i<n;i++){const az=i*GA+r()*.5,len=mix(.03,.95,pow(grow(g,i,n,.75,.05),1.25))*mix(.75,1.1,r());if(g<.07)continue;const P=[];const rim=.135,up=.07+.05*r();let N=22;
+  const leaf=(p,az,el,s,y,ro=0)=>cord(G,at(p,az,el,(r()-.5)*.4+ro),{L:.108*s,sp:'pothos',i:[0,0,1,1,1,2,3,3][floor(r()*8)],flip:r()<.5?1:-1,wide:mix(.94,1.1,r()),bend:mix(.7,1.2,r()),fold:.22,wave:.03,ph:r()*6,nr:4,na:24,tn:tone(r,.13,y)});
+  /* はじめは1本のくきに葉が1枚。ほかのつるは、あとから土の中から出てくる */
+  for(let i=0;i<n;i++){const az=i*GA+r()*.5,q=grow(g,i,n,.75,.05),len=mix(mix(i?.004:.06,.03,sm(0,.4,q)),.95,pow(q,1.25))*mix(.75,1.1,r());if(i&&len<.012)continue;const P=[];const rim=.135,up=.07+.05*r();let N=22;
     for(let k=0;k<=N;k++){const t=k/N*len;let x,y;const e=up*2.1;if(t<e){const u=t/e;x=rim*u*1.05;y=sin(u*PI*.62)*up}else{const d=t-e;x=rim*1.05+.045*(1-exp(-d*7));y=sin(PI*.62)*up-d*.96;const f=-drop+.012;if(y<f){x+=(f-y)*.9;y=f+.012*sin(d*40)}}const w=sin(t*9+i*2)*.02;P.push(V(cos(az)*x-sin(az)*w,y,sin(az)*x+cos(az)*w))}
-    W.tube(P,u=>mix(.0042,.0022,u),6,u=>mc(A,B,u));
+    W.tube(P,u=>mix(.0042,.0022,u)*mix(.45,1,sm(0,.3,len)),6,u=>mc(A,B,u));
     const step=.058;for(let d=.045,j=0;d<len;d+=step,j++){const u=d/len*N,k=floor(u),p=P[k].clone().lerp(P[min(N,k+1)],u-k),s=sm(0,.16,len-d)*mix(1.08,.72,d)*mix(.8,1.12,r());if(s<.08)continue;const side=j%2?1:-1,ph=-az+PI/2+side*mix(1.15,.45,sm(0,.3,d))+(r()-.5)*.3,hang=sm(.1,.3,d);const q=p.clone().add(V(sin(ph)*.035*s,.02*s*(1-hang),cos(ph)*.035*s));W.tube([p,p.clone().lerp(q,.5).add(V(0,.008,0)),q],[.002,.0018,.0016],5,B);leaf(q,ph,mix(.75,1.75,hang)+(r()-.5)*.25,s,sm(.14,0,len-d)*.5)}
-    const e=P[N],z=sm(0,.12,len)*mix(.95,.6,sm(.2,.9,len));if(z>.1)leaf(e,-az+PI/2,mix(.7,1.9,sm(.08,.3,len)),z,.45)}
+    const e=P[N],z=sm(0,.12,len)*mix(.95,.6,sm(.2,.9,len));if(z>.1)leaf(e,-az+PI/2,mix(1.15,1.9,sm(.08,.3,len)),z,.45,mix(1,0,sm(.1,.35,len)))}
   return{pothos:G,stem:W}};
 /* アガベの基本形 */
 const agave=(G,K,g,r,o)=>{const{n,L,W,T,tip,teeth,open,prof}=o;const N=max(4,floor(mix(5,n,sm(.08,.9,g)))),k=mix(.2,1,pow(sm(.05,1,g),.8));
@@ -230,6 +237,13 @@ export const SPECIES=Object.keys(S);
 /* その植物の写真がそろったか（まだなら読みこみを始める） */
 const NEED={albo:['albo','albo2','stem'],gracilius:['gracilius','gracskin'],pachypus:['pachyleaf','pachybark'],kinshachi:['cactus'],pothos:['pothos','stem'],monstera:['monstera','stem'],strelitzia:['strelitzia','stem'],olive:['olive','bark','stem'],yucca:['yucca','bark3'],gajumaru:['gajumaru','bark2'],burgundy:['burgundy','bark2','stem'],umbellata:['umbellata','bark2','stem'],benghalensis:['benghalensis','bark2','stem']};
 export const leavesReady=sp=>!S[sp]||(NEED[sp]||[sp]).map(k=>skinOf(k).ok).every(x=>x);
+/* 芽の時期（k=0〜1）。前半は芽、後半は若い株が大きくなり、子葉は幹に残って、しだいにしおれる。終わりが、いつもの姿（9%）につながる */
+const G0=.13;   // 芽の時期が終わったときの、若い株の育ち具合
+const young=(sp,k,r,drop,opt)=>{const s=SEEDL[sp],size=(L,q)=>{for(const[,G]of L)for(let i=0;i<G.p.length;i++)G.p[i]*=q;return L},own=q=>size(Object.entries(S[sp](G0,r,drop,opt)),q);
+  if(!s)return own(mix(.1,1,pow(k,.9)));const[c0,z,q1,hc,bark]=s,c=C(c0);if(k<.5)return Object.entries((hc?sprout:spear)(min(1,k/.45),c,z));
+  const t=(k-.5)/.5,L=own(mix(q1,1,t)),w=z*(1-sm(.1,.92,t));if(w<.05)return L;if(!hc)return[...L,...Object.entries(spear(1,c,w))];
+  let top=0;for(const[,G]of L)for(let i=1;i<G.p.length;i+=3)top=max(top,G.p[i]);const y=top*hc,T=L.find(x=>x[0]===bark)[1].p;let n=0,x=0,o=0;for(let d=.004;!n&&d<.2;d*=2)for(let i=0;i<T.length;i+=3)if(abs(T[i+1]-y)<d){x+=T[i];o+=T[i+2];n++}
+  const G=new Geo;cotyl(G,V(n?x/n:0,y,n?o/n:0),1,mc(c,C('#a3a457'),t*.7),w*.8,mix(.75,1.45,t));return[...L,['soft',G]]};
 /* 植物を1つ作る。グループにまとめて返す */
-export const makePlant=(sp,g,seed=1,drop=.2,opt={})=>{g=cl(g);const st=opt.st||0;WT=[0,.2,.55,1][st];WN=seed;[WE,WB]={agave:[1.42,.25],eborispina:[1.4,.25],airplant:[1.75,1]}[sp]||[2.5,1];const r=rng(seed*7919+17),out=g<.012?{}:g<.09&&!NOSPROUT.has(sp)?sprout((g-.012)/.078,C(SPROUT[sp]||'#3f7f35')):S[sp](NOSPROUT.has(sp)?g:.12+.88*(g-.09)/.91,r,drop,opt),grp=new THREE.Group,L=Object.entries(out).filter(([,G])=>G.i.length);WT=0;
+export const makePlant=(sp,g,seed=1,drop=.2,opt={})=>{g=cl(g);const st=opt.st||0;WT=[0,.2,.55,1][st];WN=seed;[WE,WB]={agave:[1.42,.25],eborispina:[1.4,.25],airplant:[1.75,1]}[sp]||[2.5,1];const r=rng(seed*7919+17),grp=new THREE.Group,L=(g<.012?[]:g<.09&&!NOSPROUT.has(sp)?young(sp,(g-.012)/.078,r,drop,opt):Object.entries(S[sp](NOSPROUT.has(sp)?g:G0+(1-G0)*(g-.09)/.91,r,drop,opt))).filter(([,G])=>G.i.length);WT=0;
   if(L.length){if(st)for(const[k,G]of L){if(!HARD.has(k)){dry(G,st);if(k==='gracskin')G.dry=G.dry.map(x=>x*.5)}if(sp==='kinshachi'||sp==='gracilius')shrink(G,[0,.12,.4,1][st]*(sp==='gracilius'?.7:1))}const ao=shade(L.map(x=>x[1]));for(const[k,G]of L)grp.add(G.mesh(mat(k),ao))}grp.userData={sp,g};return grp};
