@@ -82,7 +82,8 @@ export const merge=(a,b)=>{const B=new Map(a.buys.map(x=>[x.id,x]));b.buys.forEa
   return{v:1,buys:[...B.values()].sort((x,y)=>x.t-y.t||(x.id<y.id?-1:1)),plants:[...P.values()].sort((x,y)=>x.t-y.t||(x.id<y.id?-1:1))}};
 
 /* ---- ポイント ---- */
-export const earned=log=>Math.floor(log.reduce((a,e)=>a+(e.sec>0?e.sec:0),0)/60);
+/* ok=ポイントに数える記録か（Study Memoの3つを全部記入したものだけ。決まりは index.html の full）。植物は、記入がなくても学習した分だけ育つ */
+export const earned=(log,ok=()=>true)=>Math.floor(log.reduce((a,e)=>a+(e.sec>0&&ok(e)?e.sec:0),0)/60);
 export const spent=S=>S.buys.reduce((a,b)=>a+b.c,0);
 export const live=S=>S.plants.filter(p=>!p.gone);
 export const seedStock=(S,sp)=>S.buys.filter(b=>b.k==='seed'&&b.i===sp).length-S.plants.filter(p=>p.sp===sp).length;
@@ -134,7 +135,7 @@ export const garden=SD=>{let S=clean(SD.ls.get('garden',null)),doc=null,ready=fa
   const commit=()=>{local();push();emit()},plant=id=>S.plants.find(p=>p.id===id),touch=p=>{p.u=Date.now()};
   const buy=(k,i,c,x={})=>{if(G.points()<c)return false;S.buys.push({id:uid(),t:Date.now(),k,i,c,...x});return true};
   const G={get S(){return S},on(f){subs.add(f);return()=>subs.delete(f)},emit,plant,
-    points:()=>Math.max(0,WELCOME+earned(SD.log)-spent(S)),earned:()=>earned(SD.log),spent:()=>spent(S),plants:()=>live(S),
+    points:()=>Math.max(0,WELCOME+earned(SD.log,SD.full)-spent(S)),earned:()=>earned(SD.log,SD.full),spent:()=>spent(S),plants:()=>live(S),
     mood:p=>mood(p),thirst:p=>thirst(p),wet:p=>{const d=day(Date.now());return waters(p).some(x=>x>=d)},/* 最後に水をあげてから（植えてから）の日数 */since:p=>{const t=Date.now();return gap(Math.max(p.t,...waters(p).filter(x=>x<=t)),t)},track:p=>track(S,p,SD.log),growth:p=>growthAt(track(S,p,SD.log)),records:p=>records(S,p,SD.log),seeds:sp=>Math.max(0,seedStock(S,sp)),pots:pt=>Math.max(0,potStock(S,pt)),items:k=>Math.max(0,itemStock(S,k)),fedTill:p=>fedTill(p),
     /* 引き継ぎ。data=まるごと渡す join=受け取って今の温室に加え、増えた鉢の数を返す reset=前の状態に戻す */
     data:()=>JSON.parse(J(S)),join(raw){const n=live(S).length;S=merge(S,clean(raw));commit();return live(S).length-n},reset(raw){S=clean(raw);commit()},
