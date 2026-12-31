@@ -81,6 +81,15 @@ export const merge=(a,b)=>{const B=new Map(a.buys.map(x=>[x.id,x]));b.buys.forEa
   b.plants.forEach(q=>{const p=P.get(q.id);if(!p)return P.set(q.id,q);const ev=new Map(p.ev.map(e=>[e.i,e]));q.ev.forEach(e=>{const o=ev.get(e.i);if(!o||(e.u||0)>(o.u||0))ev.set(e.i,e)});P.set(q.id,{...((q.u||0)>(p.u||0)?q:p),w:[...new Set([...p.w,...q.w])].sort((x,y)=>x-y),ev:[...ev.values()].sort((x,y)=>x.t-y.t)})});
   return{v:1,buys:[...B.values()].sort((x,y)=>x.t-y.t||(x.id<y.id?-1:1)),plants:[...P.values()].sort((x,y)=>x.t-y.t||(x.id<y.id?-1:1))}};
 
+/* ---- 贈り物 ---- 決まった日にTimerを使った人に届く、温室の飾り。
+   使ったかどうかは、学習の記録（日時）を見て決める。受け取ったこと(t)、知らせたか(seen)、置き場所(at)だけを sd1.gift に保存する。学習の記録と、植物や買い物の記録（sd1.garden）には、何も書かない */
+export const GIFT={bell26:{ja:'除夜の鐘',en:'New Year’s Eve Bell',img:'bell',from:Date.UTC(2026,11,30,15),to:Date.UTC(2026,11,31,15),/* 日本時間の12月31日 */
+  title:'大晦日にも\u200b勉強を\u200b頑張った\u200bあなたへ！',say:'「除夜の鐘」を\u200b贈ります。\u200b温室に\u200b飾れます。\u200b鐘に\u200bさわると、\u200b「ゴーン」と\u200b鳴ります。',why:'2026年12月31日に\u200bTimerを\u200b使った人への\u200b贈り物です。'}};
+const spotOf=a=>a&&typeof a==='object'&&(a.k==='f'||a.k==='l')&&Number.isFinite(a.x)&&Number.isFinite(a.z)?{k:a.k,x:a.x,z:a.z,r:Number.isFinite(a.r)?a.r:0}:null;
+export const cleanGift=o=>{const R={};if(o&&typeof o==='object')for(const k in GIFT){const g=o[k];if(g&&typeof g==='object'&&Number.isFinite(g.t))R[k]={t:g.t,u:Number.isFinite(g.u)?g.u:g.t,seen:g.seen?1:0,at:spotOf(g.at)}}return R};
+export const mergeGift=(a,b)=>{const R={...a};for(const k in b)R[k]=a[k]?{...(b[k].u>a[k].u?b[k]:a[k]),t:Math.min(a[k].t,b[k].t),seen:a[k].seen||b[k].seen?1:0}:b[k];return R};
+export const worked=(log,k)=>log.some(e=>e&&e.sec>0&&e.start<GIFT[k].to&&(e.end||e.start+e.sec*1000)>=GIFT[k].from);
+
 /* ---- ポイント ---- */
 /* ok=ポイントに数える記録か（Study Memoの3つを全部記入したものだけ。決まりは index.html の full）。植物は、記入がなくても学習した分だけ育つ */
 export const earned=(log,ok=()=>true)=>Math.floor(log.reduce((a,e)=>a+(e.sec>0&&ok(e)?e.sec:0),0)/60);
@@ -156,6 +165,12 @@ export const garden=SD=>{let S=clean(SD.ls.get('garden',null)),doc=null,ready=fa
     drop(id){const p=plant(id);if(!p)return null;p.gone=Date.now();touch(p);commit();return()=>{delete p.gone;touch(p);commit()}},
     /* 前に見たときから、段階が変わったり、弱ったり、枯れたりした植物。お知らせに使う。半日より前の変化は、別の端末で見たはずなので知らせない */
     news(){const seen=SD.ls.get('gseen',{}),low=SD.ls.get('gweak',{}),out=[];let ch=false;for(const p of live(S)){const T=thirst(p);if(T.weak?low[p.id]!==T.weak:low[p.id]){if(T.weak){low[p.id]=T.weak;out.push({p,weak:1})}else delete low[p.id];ch=true}if(T.dead){if(seen[p.id]!==-1){if(p.id in seen)out.push({p,dead:1});seen[p.id]=-1;ch=true}continue}const s=stageOf(G.growth(p));if(!(p.id in seen)){seen[p.id]=s;ch=true}else if(s>seen[p.id]){const t=G.track(p).find(x=>stageOf(x.g)>=s);if(t&&Date.now()-t.t<DAY/2)out.push({p,s});seen[p.id]=s;ch=true}else if(s<seen[p.id]){seen[p.id]=s;ch=true}}if(ch){SD.ls.set('gseen',seen);SD.ls.set('gweak',low)}return out}};
+  /* 贈り物。check=届いているか調べる fresh=まだ知らせていないもの */
+  let D=cleanGift(SD.ls.get('gift',null));const keepD=()=>SD.ls.set('gift',D),award=()=>{let n=0;for(const k in GIFT)if(!D[k]&&worked(SD.log,k)){const t=Date.now();D[k]={t,u:t,seen:0,at:null};n++}if(n)keepD();return n};award();
+  G.gifts={get:k=>D[k]&&GIFT[k]?{...GIFT[k],...D[k],k,id:'gift:'+k}:null,list:()=>Object.keys(D).map(G.gifts.get).filter(Boolean),fresh:()=>G.gifts.list().find(g=>!g.seen)||null,check(){if(award())emit()},
+    seen(k){if(D[k]&&!D[k].seen){D[k].seen=1;keepD();emit()}},place(k,at){if(!D[k])return;D[k].at=spotOf(at);D[k].u=Date.now();keepD();emit()},
+    data:()=>JSON.parse(J(D)),join(raw){D=mergeGift(D,cleanGift(raw));award();keepD();emit()},reset(raw){D=cleanGift(raw);award();keepD();emit()}};
+  if(typeof addEventListener==='function')addEventListener('storage',e=>{if(e.key==='sd1.gift'&&e.newValue)try{D=mergeGift(D,cleanGift(JSON.parse(e.newValue)));emit()}catch(x){}});
   /* 同じブラウザの別のタブで変わったとき */
   if(typeof addEventListener==='function')addEventListener('storage',e=>{if(e.key==='sd1.garden'&&e.newValue)try{S=merge(S,clean(JSON.parse(e.newValue)));emit()}catch(x){}});
   SD.cloud.then(c=>{if(!c)return;doc=c.db.doc('data/users/'+c.id+'/garden');const take=s=>{if(s.metadata&&s.metadata.fromCache)return;ready=true;const raw=s.exists?s.data():null;if(!raw){if(S.buys.length||S.plants.length)push();return}const r=clean(JSON.parse(J(raw))),m=merge(S,r);if(J(m)!==J(merge(S,{buys:[],plants:[]}))){S=m;local();emit()}else S=m;if(J(m)!==J(merge(r,{buys:[],plants:[]})))push()};
