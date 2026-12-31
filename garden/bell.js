@@ -1,4 +1,4 @@
-/* 除夜の鐘：2026年12月31日にTimerを使った人への贈り物。梵鐘、つるす木の台、撞木、日付の札。単位はメートル。
+/* 除夜の鐘：2026年12月31日にTimerを使った人への贈り物。梵鐘、撞木、日付の札と、つるす木。温室の梁につるす形と、木の台に置く形がある。単位はメートル。
    肌の絵（garden/pot/joya）は bell/bake.py で、下の PROF と NYU に合わせて作った */
 import * as THREE from './lib/three.module.min.js';
 import {photoMat,potSkin} from './tex.js';
@@ -25,20 +25,24 @@ const model=()=>{if(parts)return parts;const skin=potSkin('joya','#5b6654',[.63,
   bell.position.y=LIP-PIV;const swing=new THREE.Group;swing.position.y=PIV;swing.add(bell);
   const hook=new THREE.TorusGeometry(.0085,.0022,8,24);hook.rotateY(PI/2);hook.translate(0,.3115-PIV,0);add(hook,iron,swing);
   /* 木の台。板の目を長いほうにそろえる */
-  const frame=new THREE.Group;let k=0;const beam=(a,b,w,d)=>{const l=a.distanceTo(b),g=new THREE.BoxGeometry(w,l,d),u=g.attributes.uv,n=g.attributes.normal,q=g.attributes.position;k+=.31;for(let i=0;i<u.count;i++)u.setXY(i,(Math.abs(n.getX(i))>.5?q.getZ(i):q.getX(i))/.30+k,(Math.abs(n.getY(i))>.5?q.getZ(i):q.getY(i))/.30+k*1.7);const m=add(g,wood,frame);m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());return m};
+  const frame=new THREE.Group;let k=0;const beam=(a,b,w,d,to=frame)=>{const l=a.distanceTo(b),g=new THREE.BoxGeometry(w,l,d),u=g.attributes.uv,n=g.attributes.normal,q=g.attributes.position;k+=.31;for(let i=0;i<u.count;i++)u.setXY(i,(Math.abs(n.getX(i))>.5?q.getZ(i):q.getX(i))/.30+k,(Math.abs(n.getY(i))>.5?q.getZ(i):q.getY(i))/.30+k*1.7);const m=add(g,wood,to);m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());return m};
   beam(V(-.180,.0155,0),V(.180,.0155,0),.017,.190).rotation.set(0,0,-PI/2);for(const x of[-.140,.140])beam(V(x,.0038,-.092),V(x,.0038,.092),.030,.0076);
   for(const x of[-1,1]){for(const z of[-1,1])beam(V(x*.152,.022,z*.074),V(x*.137,.326,z*.046),.0150,.0150);beam(V(x*.1375,.316,-.066),V(x*.1375,.316,.066),.0130,.0150);beam(V(x*.1455,.205,-.060),V(x*.1455,.205,.060),.0090,.0110)}
   beam(V(-.178,BEAM,0),V(.236,BEAM,0),.0190,.0210);
+  /* 梁につるすとき：横木を、鉄の帯で温室の梁にとめる */
+  const yoke=new THREE.Group;beam(V(-.178,BEAM,0),V(.236,BEAM,0),.0190,.0210,yoke);for(const x of[-.128,.166]){for(const z of[-1,1])add(new THREE.BoxGeometry(.0115,.0430,.0018),iron,yoke).position.set(x,.3432,z*.0116);for(const y of[.3221,.3642])add(new THREE.BoxGeometry(.0115,.0018,.0250),iron,yoke).position.set(x,y,0)}
   /* 撞木。2本のひもで横木からつるす */
   const log=new THREE.Group,XL=[.122,.205],yl=LIP+HIT,x0=.1010,x1=.2330;const lg=new THREE.CylinderGeometry(.0098,.0098,x1-x0,20);{const u=lg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.2+.4,u.getY(i)*.45+.2)}lg.rotateZ(PI/2);lg.translate((x0+x1)/2,yl,0);add(lg,wood,log);for(const x of XL){const g=new THREE.TorusGeometry(.0104,.0016,6,20);g.rotateY(PI/2);g.translate(x,yl,0);add(g,rope,log)}
-  const len=BEAM-.008-yl-.010,cords=XL.map(x=>{const c=new THREE.Group;c.position.set(x,BEAM-.008,0);const g=new THREE.CylinderGeometry(.0013,.0013,len,6);g.translate(0,-len/2,0);add(g,rope,c);const r=new THREE.TorusGeometry(.0150,.0016,6,24);r.rotateY(PI/2);r.scale(1,.86,.86);r.translate(0,.009,0);add(r,rope,frame).position.set(x,BEAM-.0085,0);return c});
+  const len=BEAM-.008-yl-.010,cords=XL.map(x=>{const c=new THREE.Group;c.position.set(x,BEAM-.008,0);const g=new THREE.CylinderGeometry(.0013,.0013,len,6);g.translate(0,-len/2,0);add(g,rope,c);const r=new THREE.TorusGeometry(.0150,.0016,6,24);r.rotateY(PI/2);r.scale(1,.86,.86);r.translate(0,.009,0);for(const o of[frame,yoke])add(r,rope,o).position.set(x,BEAM-.0085,0);return c});
   /* 日付の札 */
   const cv=document.createElement('canvas');cv.width=640;cv.height=176;const x=cv.getContext('2d');const draw=()=>{const g=x.createLinearGradient(0,0,640,176);g.addColorStop(0,'#cfae68');g.addColorStop(.5,'#ead29a');g.addColorStop(1,'#b8934f');x.fillStyle=g;x.fillRect(0,0,640,176);x.strokeStyle='#5d4623';x.lineWidth=5;x.strokeRect(13,13,614,150);x.fillStyle='#3a2a12';x.textAlign='center';x.textBaseline='middle';x.font='600 98px Outfit,"Zen Maru Gothic",sans-serif';x.fillText('2026.12.31',320,93)};draw();const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;document.fonts?.load('600 98px Outfit').then(()=>{draw();tx.needsUpdate=true}).catch(()=>{});
-  const brass=new THREE.MeshStandardMaterial({color:'#b8934f',roughness:.42,metalness:.75}),face=new THREE.MeshStandardMaterial({map:tx,roughness:.45,metalness:.35}),pl=new THREE.Mesh(new THREE.BoxGeometry(.112,.0308,.0036),[brass,brass,brass,brass,face,brass]);pl.position.set(0,.0385,.0815);pl.rotation.x=-.20;pl.castShadow=pl.receiveShadow=true;frame.add(pl);
-  return parts={swing,frame,log,cords}};
-/* 1つ作る。room.js の make と同じ形で返す（形とざらつきの写真は、使い回す） */
-export const makeBell=()=>{const m=model(),G=new THREE.Group,pt=new THREE.Group,sw=m.swing.clone(),lg=m.log.clone(),co=m.cords.map(c=>c.clone());pt.add(m.frame.clone(),sw,lg,...co);G.add(pt);const l=new THREE.Group,y=new THREE.Group;y.add(l);G.add(y);
-  return{G,pt,y,l,u:{kind:'floor',z:0,r:.17,R:.185,h:.02,feet:[[-.14,0,.075],[.14,0,.075]]},s:1,k:1,gr:null,top:.345,R:.185,H:.02,bs:V(.40,.325,.18),bc:V(.02,.1625,0),cm:34,
+  const brass=new THREE.MeshStandardMaterial({color:'#b8934f',roughness:.42,metalness:.75}),face=new THREE.MeshStandardMaterial({map:tx,roughness:.45,metalness:.35}),pl=new THREE.Mesh(new THREE.BoxGeometry(.112,.0308,.0036),[brass,brass,brass,brass,face,brass]);pl.position.set(0,.0385,.0815);pl.rotation.x=-.20;pl.castShadow=pl.receiveShadow=true;frame.add(pl);const ph=pl.clone();ph.scale.setScalar(.86);ph.position.set(0,BEAM+.0006,.0150);ph.rotation.x=.16;yoke.add(ph);
+  return parts={swing,frame,yoke,log,cords}};
+/* 1つ作る。room.js の make と同じ形で返す（形とざらつきの写真は、使い回す）。up=梁につるす（大きさは台のときの UP 倍） */
+const UP=1.75;
+export const makeBell=up=>{const m=model(),G=new THREE.Group,pt=new THREE.Group,sw=m.swing.clone(),lg=m.log.clone(),co=m.cords.map(c=>c.clone());pt.add((up?m.yoke:m.frame).clone(),sw,lg,...co);if(up)pt.scale.setScalar(UP);G.add(pt);const l=new THREE.Group,y=new THREE.Group;y.add(l);G.add(y);
+  const o=up?{u:{kind:'hang',z:0,r:.15,R:.165,h:0,top:(BEAM+.0095)*UP,feet:[],look:.36},R:.165,H:LIP*UP,top:.6,bs:V(.72,.49,.29),bc:V(.05,.245,0)}:{u:{kind:'floor',z:0,r:.17,R:.185,h:.02,feet:[[-.14,0,.075],[.14,0,.075]]},R:.185,H:.02,top:.345,bs:V(.40,.325,.18),bc:V(.02,.1625,0)};
+  return{G,pt,y,l,...o,s:1,k:1,gr:null,cm:34,
     /* 撞いてから t 秒後の形。HITS=当たる時刻 */
     pose(t){const L=BEAM-.008-(LIP+HIT);let x=0,a=0;if(t<.46)x=.052*sin(min(1,t/.46)*PI/2)**2*1;else if(t<HITS)x=mix(.052,-.0165,((t-.46)/(HITS-.46))**2);else{const d=t-HITS;x=-.0165*exp(-7*d)+.030*exp(-1.5*d)*Math.abs(sin(d*3.6))*(1-exp(-6*d));a=-.040*exp(-.95*d)*sin(TAU*.95*d)}
       lg.position.set(x,L-Math.sqrt(L*L-x*x),0);co.forEach(c=>c.rotation.z=asin(x/L));sw.rotation.z=a;return t<HITS+4.2},rest(){lg.position.set(0,0,0);co.forEach(c=>c.rotation.z=0);sw.rotation.z=0}}};
