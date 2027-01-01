@@ -7,6 +7,7 @@ import {makePot,shiny} from './pots.js';
 import {photoMat,texReady,leafBusy,onLeaf,retryPots} from './tex.js';
 import {makeSun,mistTexture} from './soft.js';
 import {makeBell,HITS} from './bell.js';
+import {makeMochi} from './mochi.js';
 const {sin,cos,PI,min,max,abs,sqrt,pow,hypot,floor,round}=Math,TAU=PI*2,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>min(b,max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
 
 /* 部屋の寸法（メートル）。奥行きは手前のカメラの後ろまで続く */
@@ -113,7 +114,7 @@ export const createRoom=(canvas,on={})=>{
   /* 成長肥料が効いている間だけ見える、土の上の粒。土の面の上から、ばらばらに場所を選ぶ */
   let grainG=null,grainM=null;const grains=(bed,r,seed)=>{const A=bed.geometry.attributes.position,I=bed.geometry.index,R=rng(seed*31+5),n=round(16+r*110),up=bed.position.y+(A.count>400?.0026:.0006)/* 砂利の土では、小石の上にのせる */,m=new THREE.InstancedMesh(grainG||(grainG=new THREE.IcosahedronGeometry(1,2)),grainM||(grainM=new THREE.MeshStandardMaterial({roughness:.72})),n),q=new THREE.Quaternion,M=new THREE.Matrix4,c=new THREE.Color,a=V(),b=V(),d=V();
     for(let i=0;i<n;i++){const t=(72*(2+floor(R()*4.99))+floor(R()*72))*3;a.fromBufferAttribute(A,I.getX(t));b.fromBufferAttribute(A,I.getX(t+1));d.fromBufferAttribute(A,I.getX(t+2));let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const k=.0027+.0013*R();a.multiplyScalar(1-u-v).addScaledVector(b,u).addScaledVector(d,v);a.y+=k*.55+up;m.setMatrixAt(i,M.compose(a,q,V(k,k*.92,k)));m.setColorAt(i,c.set(['#c9b27a','#b3965c','#d8c795','#8fa35c'][floor(R()*4)]))}m.castShadow=m.receiveShadow=true;return m};
-  const make=p=>{if(p.deco)return makeBell(p.at&&p.at.k==='h');const G=new THREE.Group,pt=makePot(p.pot,p.soil),u=pt.userData,s=u.kind==='floor'?p.ps:1;pt.scale.setScalar(s);const drop=u.kind==='hang'?1.4:u.kind==='wall'?1:u.h*s+(p.at&&p.at.k==='l'?.3:0),k=p.bare?1:sizeIn(p.sp,u,u.h*s),l=p.bare?new THREE.Group:leafy(p,{...u,r:u.rv/k},s,drop/k);l.scale.setScalar(k);l.position.set(0,u.h*s,u.z);const y=new THREE.Group;y.add(l);y.position.copy(l.position);l.position.set(0,0,0);G.add(pt,y);const gr=p.fd&&u.bed?grains(u.bed,u.r,p.seed):null;if(gr)pt.add(gr);
+  const make=p=>{if(p.deco)return p.sp==='mochi'?makeMochi():makeBell(p.at&&p.at.k==='h');const G=new THREE.Group,pt=makePot(p.pot,p.soil),u=pt.userData,s=u.kind==='floor'?p.ps:1;pt.scale.setScalar(s);const drop=u.kind==='hang'?1.4:u.kind==='wall'?1:u.h*s+(p.at&&p.at.k==='l'?.3:0),k=p.bare?1:sizeIn(p.sp,u,u.h*s),l=p.bare?new THREE.Group:leafy(p,{...u,r:u.rv/k},s,drop/k);l.scale.setScalar(k);l.position.set(0,u.h*s,u.z);const y=new THREE.Group;y.add(l);y.position.copy(l.position);l.position.set(0,0,0);G.add(pt,y);const gr=p.fd&&u.bed?grains(u.bed,u.r,p.seed):null;if(gr)pt.add(gr);
     if(p.g<.15&&!p.bare&&u.kind!=='wall'&&p.pot!=='driftwood'){const t=tag(p.label);t.position.set(-u.r*s*.5,u.h*s,-u.r*s*.42);t.rotation.y=.12;/* 芽をかくさないよう、名札は左うしろ */G.add(t)}
     tmp.setFromObject(l);if(tmp.isEmpty())tmp.set(V(-.03,0,-.03),V(.03,.05,.03));const bs=tmp.getSize(V()),bc=tmp.getCenter(V());return{G,pt,y,l,u,s,k,gr,top:u.h*s+tmp.max.y,R:u.R*s,H:u.h*s,bs,bc,cm:max(1,round((p.sp==='pothos'?bs.y:tmp.max.y)*100))}};
   const tags={};const tag=text=>{const g=new THREE.Group,m=tags[text]||(tags[text]=new THREE.MeshStandardMaterial({roughness:.6,map:texture(paint(256,96,(c,w,h)=>{c.fillStyle='#f6efe0';c.fillRect(0,0,w,h);c.fillStyle='#4b4036';c.textAlign='center';c.textBaseline='middle';let f=44;const n=text.replace(/（.*/,'').replace(/^(フィカス|アガベ|ストレリチア|パキポディウム|オペルクリカリア)・/,'');do{c.font=`700 ${f}px "Zen Maru Gothic",sans-serif`;f-=2}while(c.measureText(n).width>w-26&&f>16);c.fillText(n,w/2,h/2+2)}))})),b=new THREE.Mesh(new THREE.BoxGeometry(.075,.028,.002),m),k=new THREE.Mesh(new THREE.BoxGeometry(.007,.06,.002),new THREE.MeshStandardMaterial({color:'#cdb288',roughness:.8}));b.position.y=.052;k.position.y=.012;g.add(b,k);g.traverse(o=>o.castShadow=o.isMesh);return g};
@@ -141,7 +142,7 @@ export const createRoom=(canvas,on={})=>{
   const okF=(id,R,x,z)=>abs(x)<=HW-.16-R&&(z>=ZB+LD+R||abs(x)<DOOR-.02&&z>=ZB+R+.04)&&z<=FZ1&&(abs(x)<=FX-R+.02)&&others(id,'f').every(t=>hypot(t.at.x-x,t.at.z-z)>=R+t.o.R+.012);
   const floorAt=(id,R,x,z)=>{x=cl(x,-(FX-R),FX-R);z=cl(z,FZ0+R*.6,FZ1);for(let q=0;q<60;q++){const n=q?6+q*5:1;for(let i=0;i<n;i++){const a=i/n*TAU+q*.7,X=x+cos(a)*q*.06,Z=z+sin(a)*q*.06;if(okF(id,R,X,Z))return{k:'f',x:X,z:Z}}}return{k:'f',x,z}};
   const ledgeAt=(id,R,x,z)=>{let best=null;for(const L of LEDGE){const t0=L.a==='x'?x:z,lo=L.u+R*.5,hi=L.v-R*.5;for(let q=0;q<90;q++)for(const s of q?[-1,1]:[1]){const t=cl(t0+s*q*.03,lo,hi),X=L.a==='x'?t:L.p,Z=L.a==='x'?L.p:t;if(!others(id,'l').every(o=>hypot(o.at.x-X,o.at.z-Z)>=R+o.o.R+.01))continue;const d=hypot(X-x,Z-z);if(!best||d<best.d)best={d,k:'l',x:X,z:Z};q=99;break}}return best&&{k:'l',x:best.x,z:best.z}};
-  const isBell=id=>String(id).startsWith('gift:'),apart=(id,o)=>isBell(id)||isBell(o.id)?.66:.36;/* 鐘は幅があるので、となりとの間を広くとる */
+  const isBell=id=>id==='gift:bell26',apart=(id,o)=>isBell(id)||isBell(o.id)?.66:.36;/* 鐘は幅があるので、となりとの間を広くとる */
   const hangAt=(id,x,i)=>{const e=isBell(id)?.46:.3;for(let q=0;q<70;q++)for(const s of q?[-1,1]:[1]){const X=cl(x+s*q*.05,-HW+e,HW-e);if(others(id,'h').every(o=>o.at.i!==i||abs(o.at.x-X)>=apart(id,o)))return{k:'h',i,x:X}}return null};
   /* 鐘をつるす場所。はじめは奥の梁の真ん中（ドアの上、正面から見て中央）。そこがうまっているか、正面から見て手前の植物に隠れるときは、いちばんよく見える所 */
   const bellSpot=id=>{needAll();const cx=home.x,cy=home.y+sin(home.e)*home.d,cz=home.z+cos(home.e)*home.d,Y=EAVE-.30;let best=null;
@@ -152,9 +153,18 @@ export const createRoom=(canvas,on={})=>{
         for(const dx of[-.16,0,.16])for(const dy of[-.17,.02]){const X=cx+(x+dx-cx)*k,H=cy+(Y+dy-cy)*k;if(abs(X-tx)<o.bs.x*.42+.03&&H<hi&&H>lo)s+=w}}
       if(!best||s<best.s)best={s,at:{k:'h',i,x,r:0}}});
     if(best)return best.at;for(const i of[1,2,0]){const a=hangAt(id,0,i);if(a)return{...a,r:0}}return{k:'h',i:1,x:0,r:0}};
+  /* 大きな飾り（鏡餅）の場所。はじめは奥のまん中、ドアの前（鐘の真下）。うまっていれば、ほかの植物とぶつからず、植物を隠さない所。どこも空いていなければ、重なりがいちばん小さい所 */
+  const bigSpot=id=>{needAll();const cx=home.x,cy=home.y+sin(home.e)*home.d,cz=home.z+cos(home.e)*home.d,R=.58,T=1.55,L=others(id,'f');let best=null;
+    for(let z=-1.34;z<=1.7;z+=.08)for(let x=-1.44;x<=1.45;x+=.08){const X=abs(x)<.03?0:x,free=okF(id,R,X,z);let s=free?0:60;if(!free&&!(abs(X)<=FX-R+.02&&(z>=ZB+LD+R||abs(X)<DOOR-.02&&z>=ZB+R+.04)))continue;s+=hypot(X*1.15,(z+1.3)*.62)+(X?.28:0)/* まん中を優先 */;
+      for(const t of items.values()){if(t.id===id)continue;const o=t.o,p=o.G.position,tx=p.x+o.bc.x,tz=p.z+o.bc.z+o.u.z,lo=t.at.k==='h'?p.y+o.H+o.bc.y-o.bs.y*.5:p.y,hi=p.y+o.H+o.bc.y+o.bs.y*.5,w=max(o.bs.x,o.bs.z)*.5;
+        if(!free&&t.at.k==='f')s+=20*max(0,R+o.R-hypot(tx-X,tz-z));if(lo<T)s+=2.2*max(0,1-hypot(tx-X,tz-z)/(.46+w*.8));/* 葉がつきささらないように */if(tz>cz-.3)continue;
+        /* 正面から見て、手前のものにどれだけ隠れるか、奥のものをどれだけ隠すか（鏡餅のある面に写して、重なる広さを比べる） */
+        const k=(cz-z)/(cz-tz),c=cx+(tx-cx)*k,v=w*k*.8,l=cy+(lo-cy)*k,h=cy+(hi-cy)*k,A=max(0,min(X+.47,c+v)-max(X-.47,c-v))*max(0,min(T,h)-max(0,l));s+=tz>z?3.5*A/(.94*T)+/* 橙が隠れるとき */13*max(0,min(X+.15,c+v)-max(X-.15,c-v))*max(0,min(1.5,h)-max(1.18,l)):2*A/max(.02,2*v*(h-l))}
+      if(!best||s<best.s)best={s,at:{k:'f',x:X,z,r:0}}}
+    return best?best.at:{k:'f',x:0,z:-1.3,r:0}};
   const wallFree=id=>{const u=new Set(others(id,'w').map(t=>t.at.i));return WALL.map((w,i)=>i).filter(i=>!u.has(i))};
   /* 新しい鉢の、とりあえずの置き場所。育ったときの広がり（WIDE）をよけ、大きくなるものは壁ぎわ、小さいものは手前から埋める */
-  const WIDE={pothos:.27,airplant:.2,sansevieria:.24,kinshachi:.24,gajumaru:.3,monstera:.46,agave:.27,strelitzia:.52,umbellata:.42,staghorn:.32,burgundy:.3,olive:.32,yucca:.4,benghalensis:.42,eborispina:.25,albo:.46,gracilius:.27,pachypus:.32,bell:.28};
+  const WIDE={pothos:.27,airplant:.2,sansevieria:.24,kinshachi:.24,gajumaru:.3,monstera:.46,agave:.27,strelitzia:.52,umbellata:.42,staghorn:.32,burgundy:.3,olive:.32,yucca:.4,benghalensis:.42,eborispina:.25,albo:.46,gracilius:.27,pachypus:.32,bell:.28,mochi:.60};
   const BIG=[[-1.42,-1.3],[1.42,-1.3],[-1.5,-.3],[1.5,-.3],[-1.5,.7],[1.5,.7],[-.62,-1.3],[.62,-1.3],[-1.5,1.6],[1.5,1.6]],LOW=[[-.42,.35],[.42,.35],[0,-.25],[-.85,-.1],[.85,-.1],[0,.95],[-.9,.85],[.9,.85],[-.5,-.75],[.5,-.75],[0,-1.2],[-.45,1.5],[.45,1.5]];
   const roomy=(id,R,sp)=>{const w=(WIDE[sp]||.3)*(R>.24?1.3:1),big=w>.29,L=big?[...BIG,...LOW]:[...LOW,...BIG];for(const k of[.95,.7,.5])for(const[x,z]of L)if(okF(id,R,x,z)&&others(id,'f').every(t=>hypot(t.at.x-x,t.at.z-z)>=k*(w+(WIDE[t.p.sp]||.3)*t.o.k)))return{k:'f',x,z};return null};
   const spot=(kind,R,id,sp)=>{needAll();if(kind==='h'){for(const i of[1,0,2]){const a=hangAt(id,0,i);if(a&&abs(a.x)<1.9)return{...a,r:0}}return{k:'h',i:1,x:0,r:0}}if(kind==='b'){const f=wallFree(id);return{k:'w',i:f[0]??0,r:0}}return{...(roomy(id,R,sp)||floorAt(id,R,0,.35)),r:0}};
@@ -190,7 +200,7 @@ export const createRoom=(canvas,on={})=>{
     R.setScissorTest(false);R.setViewport(0,0,W,H);R.toneMappingExposure=e0;ts.remove(g);free(o.l);o.gr?.dispose();if(!more){aim();R.render(scene,cam)}return{url:cv.toDataURL('image/webp',.86),cm:o.cm}};
   /* 端末がスリープなどで描画を失ったあと、もどったときに描き直す */
   canvas.addEventListener('webglcontextrestored',()=>{thumbEnv=[];env=null;setLook(look||'forest',1);frame()});
-  return{R,scene,cam,setLook,size,setPad(p){pad=p;frame()},flyTo,home:()=>flyTo({...home,top:0}),top:()=>flyTo({x:0,y:0,z:.15,d:5.4,a:0,e:1.35,top:1}),get isTop(){return!!eye.top},eye,to,dirty,set,select,focus,spot,bellSpot,moveTo,hitAt,photo,items,
+  return{R,scene,cam,setLook,size,setPad(p){pad=p;frame()},flyTo,home:()=>flyTo({...home,top:0}),top:()=>flyTo({x:0,y:0,z:.15,d:5.4,a:0,e:1.35,top:1}),get isTop(){return!!eye.top},eye,to,dirty,set,select,focus,spot,bellSpot,bigSpot,moveTo,hitAt,photo,items,
     get sel(){return sel},get busy(){return wait||todo.size>0||leafBusy()},ready:(sp,pot)=>{if(pot)makePot(pot);return leavesReady(sp)&&!leafBusy()},retry:()=>{const a=retryLeaves(),b=retryPots();return a||b},get done(){return pass>=goal},turn(id){const it=items.get(id);if(!it||it.o.u.kind==='wall')return null;const at={...it.at,r:((it.at.r||0)+PI/6)%TAU};put(it,at);dirty();return at},water:id=>burst(id,'#9fd6ee',false),cheer:id=>burst(id,'#ffd76a',true),tonic:id=>burst(id,'#86d79a',false),feed:id=>burst(id,'#c9b27a',false,true),
     /* 鐘を撞く。当たるまでの秒数を返す（まだ撞いている途中なら -1） */
     ring(id){const it=items.get(id);if(!it||!it.o.pose)return 0;const n=performance.now();if(n-(it.hitAt||-1e9)<HITS*1000+120)return -1;it.hitAt=n;if(still())return 0;let t0=0;anims.push(t=>{t0=t0||t;if(it.hitAt!==n||!items.has(id))return false;const on=it.o.pose((t-t0)/1000);if(!on){it.o.rest();shade()}return on});dirty();return HITS},

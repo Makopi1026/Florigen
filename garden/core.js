@@ -81,15 +81,22 @@ export const merge=(a,b)=>{const B=new Map(a.buys.map(x=>[x.id,x]));b.buys.forEa
   b.plants.forEach(q=>{const p=P.get(q.id);if(!p)return P.set(q.id,q);const ev=new Map(p.ev.map(e=>[e.i,e]));q.ev.forEach(e=>{const o=ev.get(e.i);if(!o||(e.u||0)>(o.u||0))ev.set(e.i,e)});P.set(q.id,{...((q.u||0)>(p.u||0)?q:p),w:[...new Set([...p.w,...q.w])].sort((x,y)=>x-y),ev:[...ev.values()].sort((x,y)=>x.t-y.t)})});
   return{v:1,buys:[...B.values()].sort((x,y)=>x.t-y.t||(x.id<y.id?-1:1)),plants:[...P.values()].sort((x,y)=>x.t-y.t||(x.id<y.id?-1:1))}};
 
-/* ---- 贈り物 ---- 決まった日にTimerを使った人に届く、温室の飾り。
+/* ---- 贈り物 ---- 決まった日にTimerを使った人に届く、温室の飾り。min=その日の合計が何分以上か（なければ、使っただけで届く）
    使ったかどうかは、学習の記録（日時）を見て決める。受け取ったこと(t)、知らせたか(seen)、置き場所(at)だけを sd1.gift に保存する。学習の記録と、植物や買い物の記録（sd1.garden）には、何も書かない */
 export const GIFT={bell26:{ja:'除夜の鐘',en:'New Year’s Eve Bell',img:'bell',from:Date.UTC(2026,11,30,15),to:Date.UTC(2026,11,31,15),/* 日本時間の12月31日 */
-  title:'大晦日にも\u200b勉強を\u200b頑張った\u200bあなたへ！',say:'「除夜の鐘」を\u200b贈ります。\u200b温室に\u200b飾れます。\u200b鐘に\u200bさわると、\u200b「ゴーン」と\u200b鳴ります。',why:'2026年12月31日に\u200bTimerを\u200b使った人への\u200b贈り物です。'}};
+  title:'大晦日にも\u200b勉強を\u200b頑張った\u200bあなたへ！',say:'「除夜の鐘」を\u200b贈ります。\u200b温室に\u200b飾れます。\u200b鐘に\u200bさわると、\u200b「ゴーン」と\u200b鳴ります。',why:'2026年12月31日に\u200bTimerを\u200b使った人への\u200b贈り物です。'},
+  mochi27:{ja:'鏡餅',en:'Kagami Mochi',img:'mochi',one:1/* 題名を1行で出す */,min:15,from:Date.UTC(2026,11,31,15),to:Date.UTC(2027,0,1,15),/* 日本時間の1月1日 */
+  title:'あけまして\u200bおめでとうございます！',say:'お正月から勉強...<br>なんて偉すぎるんだ！！！<br>そんなあなたに\u200b立派なお餅を\u200bプレゼント！',why:'2027年1月1日に\u200b15分以上\u200b勉強した人への\u200b贈り物です。'}};
+/* 絵。鐘は、いまの飾り方（つるす・台に置く）と同じものにする */
+export const giftPic=g=>'garden/img/gift-'+g.img+(g.img==='bell'&&(!g.at||g.at.k==='h')?'-up':'')+'.webp';
 /* 置き場所。h=梁につるす（i=何番目の梁か） f=床 l=棚。v=つるせるようになってから決めた場所（それより前に床へ置いたものは、温室を開いたときに上へうつす） */
 const spotOf=a=>{if(!a||typeof a!=='object'||!Number.isFinite(a.x))return null;if(a.k==='h')return[0,1,2].includes(a.i)?{k:'h',i:a.i,x:a.x,r:0,v:1}:null;return(a.k==='f'||a.k==='l')&&Number.isFinite(a.z)?{k:a.k,x:a.x,z:a.z,r:Number.isFinite(a.r)?a.r:0,...(a.v?{v:1}:{})}:null};
-export const cleanGift=o=>{const R={};if(o&&typeof o==='object')for(const k in GIFT){const g=o[k];if(g&&typeof g==='object'&&Number.isFinite(g.t))R[k]={t:g.t,u:Number.isFinite(g.u)?g.u:g.t,seen:g.seen?1:0,at:spotOf(g.at)}}return R};
+/* この版が知らない名前の贈り物（あとの版で増えたもの）も、消さずに残す */
+export const cleanGift=o=>{const R={};if(o&&typeof o==='object')for(const k in o){const g=o[k];if(g&&typeof g==='object'&&Number.isFinite(g.t))R[k]={t:g.t,u:Number.isFinite(g.u)?g.u:g.t,seen:g.seen?1:0,at:GIFT[k]?spotOf(g.at):g.at||null}}return R};
 export const mergeGift=(a,b)=>{const R={...a};for(const k in b)R[k]=a[k]?{...(b[k].u>a[k].u?b[k]:a[k]),t:Math.min(a[k].t,b[k].t),seen:a[k].seen||b[k].seen?1:0}:b[k];return R};
-export const worked=(log,k)=>log.some(e=>e&&e.sec>0&&e.start<GIFT[k].to&&(e.end||e.start+e.sec*1000)>=GIFT[k].from);
+/* その日に学習した秒数。日をまたいだ記録は、その日の分だけ数える */
+const secIn=(log,from,to)=>log.reduce((a,e)=>{if(!e||!(e.sec>0))return a;const z=e.end||e.start+e.sec*1000,l=Math.max(1,z-e.start),q=Math.min(z,to)-Math.max(e.start,from);return q>0?a+e.sec*Math.min(1,q/l):a},0);
+export const worked=(log,k)=>{const{from,to,min}=GIFT[k];return min?secIn(log,from,to)>=min*60-1:log.some(e=>e&&e.sec>0&&e.start<to&&(e.end||e.start+e.sec*1000)>=from)};
 
 /* ---- ポイント ---- */
 /* ok=ポイントに数える記録か（Study Memoの3つを全部記入したものだけ。決まりは index.html の full）。植物は、記入がなくても学習した分だけ育つ */

@@ -6,6 +6,8 @@ const get=(u,color)=>L.loadAsync('garden/tex/'+u+'.webp').then(t=>{t.wrapS=t.wra
 /* photoMat('floor','#8d8577',{n:1,r:1},{...}) … n=でこぼこの写真も使う（nt=その写真の名前。色ちがいで同じものを使うとき）、r=つやの写真も使う */
 export const photoMat=(k,avg,{n,r,nt=k}={},o={})=>made[k]||(()=>{const m=made[k]=new THREE.MeshStandardMaterial({color:avg,...o});
   left++;jobs.push(Promise.all([get(k,1),n&&get(nt+'-n'),r&&get(k+'-r')]).then(([c,b,g])=>{const q=m.userData.rep;if(q)[c,b,g].forEach(t=>t&&t.repeat.set(...q));m.map=c;m.color.set(o.color||'#fff');if(b){m.normalMap=b;m.normalScale.setScalar(n)}if(g)m.roughnessMap=g;m.needsUpdate=true}).catch(e=>console.warn(e)).then(()=>{left--;setTimeout(()=>tell(),0)}));return m})();
+/* 1つの素材に、写真を何枚かはる。maps={map:['leaf/urajiro',1],normalMap:['pot/mochi-n',0,くり返しu,v]} … 2つめは色の写真かどうか。then=とどいたあとにすること */
+export const dressUp=(m,maps,then)=>{left++;jobs.push(Promise.all(Object.entries(maps).map(([k,[u,color,a,b]])=>L.loadAsync('garden/'+u+'.webp').then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(color)t.colorSpace=THREE.SRGBColorSpace;if(a)t.repeat.set(a,b||a);m[k]=t}))).then(()=>{then?.(m);m.needsUpdate=true}).catch(e=>console.warn(e)).then(()=>{left--;setTimeout(()=>tell(),0)}));return m};
 /* いままでに頼んだ写真が全部とどいたら（またはあきらめたら）知らせる */
 export const texReady=()=>Promise.all(jobs);
 
