@@ -17,7 +17,7 @@ s,n=re.subn(r'<meta name="claude:search" content="[^"]*">\n','<meta name="descri
 s=rep(s,'<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n<meta name="theme-color" content="#ecdfe3">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Florigen">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-180-pink.png">\n<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32-pink.png">\n<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-pink.png">')
 s=rep(s,'<link rel="preconnect" href="https://fonts.googleapis.com">\n',''); s,n=re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^"]*">','<link rel="stylesheet" href="fonts/ui.css">\n<script src="config.js"></script>\n<script src="web.js"></script>\n<script src="school.js"></script>',s); assert n==1
 s=rep(s,'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js','lib/jspdf.umd.min.js')
-s=rep(s,'保存できません。\\u200bclaude.aiに\\u200bサインインして、\\u200bこの\\u200bページを','保存できません。\\u200bこの\\u200bページを')
+s=rep(s,'保存できません。\\nclaude.aiに\\u200bサインインして、\\u200bこの\\u200bページを','保存できません。\\nこの\\u200bページを')
 assert 'googleapis' not in s and 'jsdelivr' not in s
 open(D+'index.html','w',encoding='utf-8').write(s)
 open(D+'web.js','w',encoding='utf-8').write(rep(rd(S+'web.js'),'__V__',V)); shutil.copy(S+'school.js',D); open(D+'config.js','w',encoding='utf-8').write(rep(rd(S+'config.js'),"send:''","send:"+json.dumps(SEND)))

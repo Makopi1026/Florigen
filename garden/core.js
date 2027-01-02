@@ -9,32 +9,32 @@ export const WELCOME=100;                       // はじめの一回だけも�
 const OLDFEED=120;                              // 前にあった肥料（学習2時間ぶん育つ）。残っている記録を数えるためだけに使う
 /* アイテム。Shopで買っておくか、植物の画面でその場で買って使う。 say=どういうものか how=使えるとき days=効く日数 x=育つ速さ */
 export const ITEM={
-  tonic:{ja:'活力剤',en:'Plant Tonic',pt:50,say:'弱った\u200b植物を、\u200bすぐ\u200b元気に\u200bもどす\u200b液です。\u200b水やりも\u200bかねています。',how:'水を\u200b3日間\u200bあげずに\u200b弱った\u200b植物は、\u200b水だけでは\u200b元気に\u200bもどりません。'},
-  food:{ja:'成長肥料',en:'Growth Fertilizer',pt:60,days:3,x:2,say:'成長を\u200b早める\u200b肥料です。\u200bあげてから\u200b3日間、\u200b学習で\u200b育つ速さが\u200b2倍に\u200bなります。',how:'成株と、\u200b弱っている\u200b植物には\u200b使えません。'}
+  tonic:{ja:'活力剤',en:'Plant Tonic',pt:50,say:'弱った\u200b植物を\u200b元気に\u200bします。\n水やりも\u200bかねています。',how:'水だけでは\u200b元気に\u200bもどりません。'},
+  food:{ja:'成長肥料',en:'Growth Fertilizer',pt:60,days:3,x:2,say:'成長を\u200b早める\u200b肥料です。\n3日間、\u200b2倍の\u200b速さで\u200b育ちます。',how:'成株や\u200b弱った\u200b植物は\u200b対象外です。'}
 };
 export const TH=[0,.03,.15,.45,1];              // 段階が変わる成長の割合
 export const STAGE=[['種','Seed'],['芽','Sprout'],['苗','Seedling'],['若株','Young'],['成株','Mature']];
 /* pt=値段（実際の価格 約10円 = 1 pt） h=成株までの学習時間 w=前の決まりでの水やりの間隔（日。SINCEより前の記録だけに使う） ps=鉢の大きさ dry=水やりの決まりがちがう植物（thirst を見る）
    s=小さなカードに出す短い名前（長い名前だけ） place：f=床や棚 h=つるす b=板付け d=流木 */
 export const SP={
-  pothos:{ja:'ポトス',en:'Pothos',pt:80,h:24,w:5,ps:1,place:'fh',soil:'soil',say:'つるが\u200b長くのびて、\u200b鉢から\u200bたれ下がります。\u200bはじめての1鉢に。'},
-  airplant:{ja:'エアプランツ',en:'Air Plant',pt:95,h:30,w:3,ps:.72,place:'fhbd',soil:'gravel',say:'土が\u200bいらない\u200b植物。\u200b流木や\u200b板にも\u200bつけられます。\u200b育つと\u200b紫の\u200b花が\u200b咲きます。'},
-  sansevieria:{ja:'サンスベリア',en:'Sansevieria',pt:170,h:36,w:14,ps:.92,place:'f',soil:'soil',dry:1,say:'ふちの\u200b黄色い、\u200bしま模様の\u200b葉。\u200bまっすぐ\u200b上に\u200bのびます。'},
-  kinshachi:{ja:'サボテン（金鯱）',en:'Golden Barrel Cactus',pt:200,h:60,w:14,ps:1,place:'f',soil:'gravel',dry:1,say:'金色のとげに\u200bおおわれた\u200b丸い\u200bサボテン。\u200bゆっくり\u200b大きくなります。'},
-  gajumaru:{ja:'ガジュマル',en:'Ginseng Ficus',pt:250,h:42,w:5,ps:.95,place:'f',soil:'soil',say:'ふくらんだ\u200b根が\u200b足のように\u200b立ち上がります。'},
-  monstera:{ja:'モンステラ',en:'Monstera',pt:300,h:36,w:5,ps:1.08,place:'f',soil:'soil',say:'育つにつれて、\u200b葉に\u200b深い\u200b切れこみが\u200b入ります。'},
-  agave:{ja:'アガベ',en:'Agave',pt:340,h:54,w:10,ps:.95,place:'f',soil:'gravel',dry:1,say:'青みのある\u200b肉厚の葉と、\u200b赤茶色のとげ。\u200b葉が少しずつ重なっていきます。'},
-  strelitzia:{ja:'ストレリチア・オーガスタ',en:'Strelitzia Augusta',pt:360,h:48,w:6,ps:1.12,place:'f',soil:'soil',say:'バナナのような\u200b大きな\u200b葉を\u200b広げます。\u200b場所を\u200b広めに\u200bとってください。'},
-  umbellata:{ja:'フィカス・ウンベラータ',en:'Ficus Umbellata',pt:380,h:42,w:5,ps:1.1,place:'f',soil:'soil',say:'うすい\u200bハート形の\u200b大きな\u200b葉。\u200b幹が\u200bゆるく\u200b曲がります。'},
-  staghorn:{ja:'ビカクシダ',en:'Staghorn Fern',pt:390,h:54,w:5,ps:.95,place:'fhbd',soil:'soil',say:'シカの\u200b角のような\u200b葉。\u200b板に\u200bつけて\u200b壁に\u200b掛けられます。'},
-  burgundy:{ja:'フィカス・バーガンディ',en:'Ficus Burgundy',pt:390,h:42,w:6,ps:1.08,place:'f',soil:'soil',say:'黒に近い\u200b赤茶色の\u200b葉。\u200b部屋が\u200b引きしまります。'},
-  olive:{ja:'オリーブ',en:'Olive',pt:400,h:54,w:4,ps:1.1,place:'f',soil:'soil',say:'銀色がかった\u200b細い葉。\u200b成株に\u200bなると\u200b実が\u200bつきます。'},
-  yucca:{ja:'ユッカ',en:'Yucca',pt:470,h:54,w:9,ps:1.08,place:'f',soil:'soil',dry:1,say:'太い\u200b幹の\u200b先から、\u200bとがった\u200b葉が\u200b四方に\u200b広がります。'},
-  benghalensis:{ja:'フィカス・ベンガレンシス',en:'Ficus Benghalensis',pt:600,h:48,w:6,ps:1.1,place:'f',soil:'soil',say:'白い\u200b幹と、\u200b葉脈のはっきりした\u200b丸い葉。'},
-  albo:{ja:'斑入りモンステラ',en:'Variegated Monstera',pt:660,h:45,w:5,ps:1.08,place:'f',soil:'soil',say:'白と緑の\u200b斑が、\u200b葉ごとに\u200bちがう\u200b模様に\u200bなります。\u200b白い所が\u200b多いぶん、\u200bゆっくり\u200b育ちます。'},
-  gracilius:{ja:'パキポディウム・グラキリス',s:'グラキリス',en:'Pachypodium Gracilius',pt:3500,h:90,w:12,ps:.95,place:'f',soil:'gravel',dry:1,say:'丸く\u200bふくらんだ\u200b銀色の\u200b幹と、\u200b細い枝。\u200b成株に\u200bなると\u200b黄色い\u200b花が\u200b咲きます。'},
-  eborispina:{ja:'アガベ・エボリスピナ（陽炎）',s:'エボリスピナ（陽炎）',en:'Agave Eborispina “Kagero”',pt:7500,h:120,w:14,ps:.9,place:'f',soil:'gravel',dry:1,say:'象牙色の\u200b長いとげが\u200bゆらめく\u200b希少種。\u200b実際も\u200b数万円で\u200b取り引き\u200bされています。'},
-  pachypus:{ja:'オペルクリカリア・パキプス',s:'パキプス',en:'Operculicarya Pachypus',pt:13000,h:150,w:12,ps:.98,place:'f',soil:'gravel',dry:1,say:'塊根植物の\u200b王様。\u200bごつごつした\u200b幹から、\u200bジグザグの\u200b枝と\u200b小さな\u200b葉が\u200bのびます。\u200bいちばん\u200bゆっくり\u200b育ちます。'}
+  pothos:{ja:'ポトス',en:'Pothos',pt:80,h:24,w:5,ps:1,place:'fh',soil:'soil',say:'つるが\u200b長くのびて、\u200b鉢から\u200bたれ下がります。\nはじめての1鉢に。'},
+  airplant:{ja:'エアプランツ',en:'Air Plant',pt:95,h:30,w:3,ps:.72,place:'fhbd',soil:'gravel',say:'土が\u200bいらない\u200b植物。\n流木や\u200b板にも\u200bつきます。\n紫の\u200b花が\u200b咲きます。'},
+  sansevieria:{ja:'サンスベリア',en:'Sansevieria',pt:170,h:36,w:14,ps:.92,place:'f',soil:'soil',dry:1,say:'ふちの\u200b黄色い\u200b葉。\nしま模様が\u200bあります。\nまっすぐ\u200b上に\u200bのびます。'},
+  kinshachi:{ja:'サボテン（金鯱）',en:'Golden Barrel Cactus',pt:200,h:60,w:14,ps:1,place:'f',soil:'gravel',dry:1,say:'丸い\u200bサボテンです。\n金色の\u200bとげが\u200bあります。\nゆっくり\u200b育ちます。'},
+  gajumaru:{ja:'ガジュマル',en:'Ginseng Ficus',pt:250,h:42,w:5,ps:.95,place:'f',soil:'soil',say:'ふくらんだ\u200b根が、\u200b足のように\u200b立ちます。'},
+  monstera:{ja:'モンステラ',en:'Monstera',pt:300,h:36,w:5,ps:1.08,place:'f',soil:'soil',say:'育つと、\u200b葉に\u200b深い\u200b切れこみが\u200b入ります。'},
+  agave:{ja:'アガベ',en:'Agave',pt:340,h:54,w:10,ps:.95,place:'f',soil:'gravel',dry:1,say:'青みのある\u200b肉厚の葉と、\u200b赤茶色の\u200bとげ。\n葉が\u200b重なっていきます。'},
+  strelitzia:{ja:'ストレリチア・オーガスタ',en:'Strelitzia Augusta',pt:360,h:48,w:6,ps:1.12,place:'f',soil:'soil',say:'バナナに\u200b似た\u200b大きな\u200b葉。\n場所を\u200b広く\u200bとります。'},
+  umbellata:{ja:'フィカス・ウンベラータ',en:'Ficus Umbellata',pt:380,h:42,w:5,ps:1.1,place:'f',soil:'soil',say:'うすい\u200bハート形の\u200b葉。\n大きく\u200b広がります。\n幹が\u200bゆるく\u200b曲がります。'},
+  staghorn:{ja:'ビカクシダ',en:'Staghorn Fern',pt:390,h:54,w:5,ps:.95,place:'fhbd',soil:'soil',say:'シカの\u200b角のような\u200b葉。\n壁にも\u200b掛けられます。'},
+  burgundy:{ja:'フィカス・バーガンディ',en:'Ficus Burgundy',pt:390,h:42,w:6,ps:1.08,place:'f',soil:'soil',say:'黒に近い\u200b赤茶色の\u200b葉。\n部屋が\u200b引きしまります。'},
+  olive:{ja:'オリーブ',en:'Olive',pt:400,h:54,w:4,ps:1.1,place:'f',soil:'soil',say:'銀色がかった\u200b細い葉。\n育つと\u200b実が\u200bつきます。'},
+  yucca:{ja:'ユッカ',en:'Yucca',pt:470,h:54,w:9,ps:1.08,place:'f',soil:'soil',dry:1,say:'太い\u200b幹の\u200b先に、\u200bとがった\u200b葉が\u200b出ます。'},
+  benghalensis:{ja:'フィカス・ベンガレンシス',en:'Ficus Benghalensis',pt:600,h:48,w:6,ps:1.1,place:'f',soil:'soil',say:'白い\u200b幹と、\u200b丸い葉。\n葉脈が\u200bよく\u200b見えます。'},
+  albo:{ja:'斑入りモンステラ',en:'Variegated Monstera',pt:660,h:45,w:5,ps:1.08,place:'f',soil:'soil',say:'葉に\u200b白い\u200b斑が\u200b入ります。\n模様は\u200b1枚ずつ\u200b別です。\n白いぶん、\u200bゆっくり\u200b育ちます。'},
+  gracilius:{ja:'パキポディウム・グラキリス',s:'グラキリス',en:'Pachypodium Gracilius',pt:3500,h:90,w:12,ps:.95,place:'f',soil:'gravel',dry:1,say:'丸い、\u200b銀色の\u200b幹です。\n細い\u200b枝が\u200bのびます。\n黄色い\u200b花が\u200b咲きます。'},
+  eborispina:{ja:'アガベ・エボリスピナ（陽炎）',s:'エボリスピナ（陽炎）',en:'Agave Eborispina “Kagero”',pt:7500,h:120,w:14,ps:.9,place:'f',soil:'gravel',dry:1,say:'象牙色の\u200bとげの\u200b希少種。\nとげは\u200b長く\u200b波打ちます。\n実際も、\u200b数万円します。'},
+  pachypus:{ja:'オペルクリカリア・パキプス',s:'パキプス',en:'Operculicarya Pachypus',pt:13000,h:150,w:12,ps:.98,place:'f',soil:'gravel',dry:1,say:'塊根植物の\u200b王様。\nごつごつした\u200b幹です。\n枝は\u200bジグザグです。\nいちばん\u200b遅く\u200b育ちます。'}
 };
 /* 形も模様もこの温室のために作ったもの。 say=Shopの説明 */
 export const POT={
@@ -51,20 +51,20 @@ export const POT={
   glaze:{ja:'青い釉薬の鉢',en:'Blue Glaze',pt:350,k:'f'},
   stand:{ja:'木脚スタンド',en:'Wood Stand',pt:380,k:'f'},
   brass:{ja:'真鍮の鉢',en:'Brass Pot',pt:1000,k:'f'},
-  shinogi:{ja:'しのぎの黒鉢',en:'Shinogi Black',pt:1000,k:'f',say:'縦に\u200b深く\u200b削った筋\u200b（しのぎ）。\u200b角だけ\u200b釉薬が\u200bうすくなり、\u200b赤茶色に\u200b光ります。'},
-  kairagi:{ja:'かいらぎの丸鉢',en:'Kairagi Glaze',pt:1000,k:'f',say:'白い釉薬が、\u200b焼く間に\u200bちぢれて\u200b粒になった肌。\u200bすき間に\u200b黒い土が\u200b見えます。'},
-  bronze:{ja:'いぶし金の段鉢',en:'Bronze Tiers',pt:2000,k:'f',say:'古い金属のような、\u200bつやを\u200bおさえた\u200b金色。\u200bろくろで\u200b段を\u200b重ねた\u200b形です。'},
-  lava:{ja:'溶岩釉のくびれ鉢',en:'Lava Glaze',pt:2000,k:'f',say:'釉薬が\u200b泡立ち、\u200bはじけた\u200b穴のまま\u200b固まった、\u200b溶岩のような\u200b肌です。'},
-  kake:{ja:'青緑の掛け分け鉢',en:'Teal Two-Tone',pt:1000,k:'f',say:'粗い土に、\u200b青緑の\u200b釉薬を\u200bななめに\u200b掛けた鉢。\u200bさかいめは\u200b薄くなって、\u200b金色に\u200b見えます。'},
-  yohen:{ja:'青窯変の面取り鉢',en:'Blue Facet',pt:2000,k:'f',say:'宝石のように\u200b面を\u200b切った形。\u200b青い釉薬が、\u200b角では\u200b薄くなって\u200b琥珀色に\u200bかわります。'},
-  eguri:{ja:'えぐりの銀黒鉢',en:'Gouged Silver',pt:4000,k:'f',say:'ぶ厚い\u200b鉢を、\u200b丸い刃で\u200b深く\u200bえぐった形。\u200b古い\u200b金属の\u200bように\u200b光ります。'},
-  tetsu:{ja:'鉄板継ぎの六角鉢',en:'Riveted Iron',pt:3000,k:'f',say:'鉄の板を\u200b重ねて、\u200bリベットで\u200bとめた\u200bような形。\u200b鉄では\u200bなく、\u200b黒い釉薬の\u200b焼きものです。'},
-  hida:{ja:'らせんひだの銀鉢',en:'Silver Spiral',pt:3000,k:'f',say:'ひだの\u200bついた帯が、\u200b下から\u200b上へ\u200bひとつづきに\u200b巻いて\u200bいきます。\u200b彫りに\u200bいちばん\u200b手間の\u200bかかる鉢。'},
-  nagamizo:{ja:'白い縦みぞの長鉢',en:'Tall White Flute',pt:1000,k:'f',say:'高さ 約40 cm。\u200bまっすぐな\u200b胴に、\u200b縦の\u200bみぞを\u200b彫った\u200b陶器の鉢。\u200bつやを\u200bおさえた\u200b白です。'},
-  ruri:{ja:'瑠璃釉の長鉢',en:'Tall Lapis Jar',pt:1000,k:'f',say:'高さ 約43 cm。\u200b肩の\u200bはった、\u200bつぼの形。\u200b深い\u200b青の\u200b釉薬が、\u200b口もとでは\u200b飴色に\u200bかわります。'},
-  hakeme:{ja:'刷毛目の長鉢',en:'Tall Hakeme',pt:1000,k:'f',say:'高さ 約40 cm。\u200b黒っぽい\u200b土に、\u200b白い\u200b化粧土を\u200bあらい\u200b刷毛で\u200bぬった\u200b陶器の鉢です。'},
-  egg:{ja:'石目の大鉢 砂色',en:'Big Stone Egg, Sand',pt:3000,k:'f',say:'直径 約58 cm、\u200b高さ 約56 cm。\u200b床に置く\u200b大きな\u200b鉢です。\u200b多くの\u200b植物が、\u200bひとまわり\u200b大きく\u200b育ちます。'},
-  eggink:{ja:'石目の大鉢 墨色',en:'Big Stone Egg, Ink',pt:3000,k:'f',say:'直径 約58 cm、\u200b高さ 約56 cm。\u200b床に置く\u200b大きな\u200b鉢です。\u200b多くの\u200b植物が、\u200bひとまわり\u200b大きく\u200b育ちます。'}
+  shinogi:{ja:'しのぎの黒鉢',en:'Shinogi Black',pt:1000,k:'f',say:'縦に\u200b筋を\u200b削った\u200b鉢です。\n角は\u200b赤茶色に\u200b光ります。'},
+  kairagi:{ja:'かいらぎの丸鉢',en:'Kairagi Glaze',pt:1000,k:'f',say:'白い\u200b釉薬が\u200bちぢれて、\u200b粒になっています。\nすき間は\u200b黒い\u200b土です。'},
+  bronze:{ja:'いぶし金の段鉢',en:'Bronze Tiers',pt:2000,k:'f',say:'つやを\u200bおさえた\u200b金色。\n段を\u200b重ねた\u200b形です。'},
+  lava:{ja:'溶岩釉のくびれ鉢',en:'Lava Glaze',pt:2000,k:'f',say:'溶岩のような\u200b肌です。\n釉薬の\u200b泡が\u200bはじけて、\u200b穴が\u200b残っています。'},
+  kake:{ja:'青緑の掛け分け鉢',en:'Teal Two-Tone',pt:1000,k:'f',say:'青緑の\u200b釉薬を、\u200bななめに\u200b掛けた\u200b鉢。\nさかいめは\u200b金色です。'},
+  yohen:{ja:'青窯変の面取り鉢',en:'Blue Facet',pt:2000,k:'f',say:'宝石のような\u200b形です。\n青い\u200b釉薬が、\u200b角では\u200b琥珀色に\u200bかわります。'},
+  eguri:{ja:'えぐりの銀黒鉢',en:'Gouged Silver',pt:4000,k:'f',say:'深く\u200bえぐった、\u200b厚い\u200b鉢。\n金属のように\u200b光ります。'},
+  tetsu:{ja:'鉄板継ぎの六角鉢',en:'Riveted Iron',pt:3000,k:'f',say:'鉄の\u200b板を\u200bリベットで\u200bとめたような\u200b形です。\n実は、\u200b焼きものです。'},
+  hida:{ja:'らせんひだの銀鉢',en:'Silver Spiral',pt:3000,k:'f',say:'ひだの\u200bある\u200b帯が、\u200b下から\u200b上へ\u200b巻きます。\n彫るのに\u200b手間の\u200bいる\u200b鉢。'},
+  nagamizo:{ja:'白い縦みぞの長鉢',en:'Tall White Flute',pt:1000,k:'f',say:'高さ 約40 cm。\n縦に\u200bみぞを\u200b彫りました。\nつやを\u200bおさえた\u200b白です。'},
+  ruri:{ja:'瑠璃釉の長鉢',en:'Tall Lapis Jar',pt:1000,k:'f',say:'高さ 約43 cm。\n肩の\u200bはった、\u200bつぼの\u200b形。\n深い\u200b青が、\u200b口もとでは\u200b飴色に\u200bかわります。'},
+  hakeme:{ja:'刷毛目の長鉢',en:'Tall Hakeme',pt:1000,k:'f',say:'高さ 約40 cm。\n黒い\u200b土に、\u200b白い\u200b土を\u200b刷毛で\u200bぬりました。'},
+  egg:{ja:'石目の大鉢 砂色',en:'Big Stone Egg, Sand',pt:3000,k:'f',say:'直径 約58 cm、\u200b高さ 約56 cm。\n床に置く\u200b大きな\u200b鉢です。\n植物も\u200b大きく\u200b育ちます。'},
+  eggink:{ja:'石目の大鉢 墨色',en:'Big Stone Egg, Ink',pt:3000,k:'f',say:'直径 約58 cm、\u200b高さ 約56 cm。\n床に置く\u200b大きな\u200b鉢です。\n植物も\u200b大きく\u200b育ちます。'}
 };
 /* 長い名前は、ここで折り返す */
 export const brk=t=>t.replace(/・|コンクリート|斑入り/g,'$&<wbr>').replace(/（/g,'<wbr>（');
@@ -84,9 +84,9 @@ export const merge=(a,b)=>{const B=new Map(a.buys.map(x=>[x.id,x]));b.buys.forEa
 /* ---- 贈り物 ---- 決まった日にTimerを使った人に届く、温室の飾り。min=その日の合計が何分以上か（なければ、使っただけで届く）
    使ったかどうかは、学習の記録（日時）を見て決める。受け取ったこと(t)、知らせたか(seen)、置き場所(at)だけを sd1.gift に保存する。学習の記録と、植物や買い物の記録（sd1.garden）には、何も書かない */
 export const GIFT={bell26:{ja:'除夜の鐘',en:'New Year’s Eve Bell',img:'bell',from:Date.UTC(2026,11,30,15),to:Date.UTC(2026,11,31,15),/* 日本時間の12月31日 */
-  title:'大晦日にも\u200b勉強を\u200b頑張った\u200bあなたへ！',say:'「除夜の鐘」を\u200b贈ります。\u200b温室に\u200b飾れます。\u200b鐘に\u200bさわると、\u200b「ゴーン」と\u200b鳴ります。',why:'2026年12月31日に\u200bTimerを\u200b使った人への\u200b贈り物です。'},
+  title:'大晦日にも勉強を\u200b頑張ったあなたへ！',say:'「除夜の鐘」を\u200b贈ります。\n温室に\u200b飾れます。\n鐘に\u200bさわると、\u200b「ゴーン」と\u200b鳴ります。',why:'2026年12月31日の\u200b贈り物です。\nTimerを\u200b使った\u200b人に\u200b届きました。'},
   mochi27:{ja:'鏡餅',en:'Kagami Mochi',img:'mochi',one:1/* 題名を1行で出す */,min:15,from:Date.UTC(2026,11,31,15),to:Date.UTC(2027,0,1,15),/* 日本時間の1月1日 */
-  title:'あけまして\u200bおめでとうございます！',say:'お正月から勉強...<br>なんて偉すぎるんだ！！！<br>そんなあなたに\u200b立派なお餅を\u200bプレゼント！',why:'2027年1月1日に\u200b15分以上\u200b勉強した人への\u200b贈り物です。'}};
+  title:'あけまして\u200bおめでとうございます！',say:'お正月から勉強...<br>なんて偉すぎるんだ！！！<br>そんなあなたに\u200b立派なお餅を\u200bプレゼント！',why:'2027年1月1日の\u200b贈り物です。\n15分以上\u200b勉強した\u200b人に\u200b届きました。'}};
 /* 絵。鐘は、いまの飾り方（つるす・台に置く）と同じものにする */
 export const giftPic=g=>'garden/img/gift-'+g.img+(g.img==='bell'&&(!g.at||g.at.k==='h')?'-up':'')+'.webp';
 /* 置き場所。h=梁につるす（i=何番目の梁か） f=床 l=棚。v=つるせるようになってから決めた場所（それより前に床へ置いたものは、温室を開いたときに上へうつす） */
@@ -148,7 +148,7 @@ export const potAt=(p,t)=>{let v=p.ev.find(e=>e.k==='pot0')?.v||p.pot;for(const 
 
 /* ---- 保存と操作 ---- */
 export const garden=SD=>{let S=clean(SD.ls.get('garden',null)),doc=null,ready=false,tm=0;const subs=new Set,J=s=>JSON.stringify(s),emit=()=>subs.forEach(f=>f());
-  const local=()=>SD.ls.set('garden',S),push=()=>{if(!ready||!doc)return;clearTimeout(tm);tm=setTimeout(()=>doc.set(JSON.parse(J(S))).catch(e=>{if(e&&e.code==='quota_exceeded')SD.toast('保存領域がいっぱいで、温室の記録を保存できませんでした。')}),900)};
+  const local=()=>SD.ls.set('garden',S),push=()=>{if(!ready||!doc)return;clearTimeout(tm);tm=setTimeout(()=>doc.set(JSON.parse(J(S))).catch(e=>{if(e&&e.code==='quota_exceeded')SD.toast('保存領域が\u200bいっぱいです。\n温室の\u200b記録を\u200b保存できませんでした。')}),900)};
   const commit=()=>{local();push();emit()},plant=id=>S.plants.find(p=>p.id===id),touch=p=>{p.u=Date.now()};
   const buy=(k,i,c,x={})=>{if(G.points()<c)return false;S.buys.push({id:uid(),t:Date.now(),k,i,c,...x});return true};
   const G={get S(){return S},on(f){subs.add(f);return()=>subs.delete(f)},emit,plant,
