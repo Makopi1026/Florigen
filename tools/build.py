@@ -35,7 +35,7 @@ for r,_,fs in os.walk(D):
         p=os.path.relpath(os.path.join(r,f),D)
         if p in('sw.js','README.md','.nojekyll') or p.startswith('admin/'): continue
         F[p]=hashlib.sha256(open(D+p,'rb').read()).hexdigest()[:12]
-F=dict(sorted(F.items())); core=[p for p in F if p in('index.html','web.js','school.js','config.js','manifest.webmanifest','fonts/ui.css','fonts/outfit.woff2','lib/jspdf.umd.min.js','garden/garden.css','garden/img/item-tonic.webp','garden/img/item-food.webp','garden/img/gift-bell.webp','garden/img/gift-bell-up.webp','garden/img/gift-mochi.webp') or re.match(r'(icons/icon-1|img/|garden/[^/]*\.js$|garden/lib/|fonts/zen\d+a\.woff2)',p)]
+F=dict(sorted(F.items())); core=[p for p in F if p in('index.html','web.js','school.js','config.js','manifest.webmanifest','fonts/ui.css','fonts/outfit.woff2','lib/jspdf.umd.min.js','garden/garden.css','garden/img/item-tonic.webp','garden/img/item-food.webp','garden/img/gift-bell.webp','garden/img/gift-bell-up.webp','garden/img/gift-mochi.webp','audio/hush.mp3') or re.match(r'(icons/icon-1|img/|garden/[^/]*\.js$|garden/lib/|fonts/zen\d+a\.woff2)',p)]
 open(D+'sw.js','w',encoding='utf-8').write(rep(rep(rep(rd(S+'sw.tpl.js'),'__V__',V),'__FILES__',json.dumps(F,separators=(',',':'))),'__CORE__',json.dumps(core,separators=(',',':'))))
 sz=lambda L:sum(os.path.getsize(D+p) for p in L)/1e6
 print('版',V,'| ファイル',len(F)+3,'| 全部 %.1f MB'%sz(F),'| はじめにためる %d個 %.1f MB'%(len(core),sz(core)),'| 音 %.1f MB'%sz([p for p in F if p.startswith('audio/')]),'| 温室の絵 %.1f MB'%sz([p for p in F if p.startswith('garden/') and p.endswith('.webp')]))
